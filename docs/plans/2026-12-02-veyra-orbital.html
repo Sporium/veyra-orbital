@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="luxury" data-lavish-annotate="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEYRA ORBITAL — plan v2 for approval</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(.grid, .flex) > * { min-width: 0; }
+  :where(p, h1, h2, h3, li, td, th, summary) { overflow-wrap: anywhere; }
+  :where(img, svg) { max-width: 100%; height: auto; }
+  body { background: var(--color-base-100); color: var(--color-base-content); }
+  .eyebrow { letter-spacing: .14em; text-transform: uppercase; font-size: .7rem; opacity: .6; }
+  .q { border: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent); border-radius: 1rem; padding: 1.25rem; }
+  .opt { display:flex; gap:.75rem; align-items:flex-start; padding:.75rem; border-radius:.75rem; border:1px solid transparent; cursor:pointer; }
+  .opt:has(input:checked) { border-color: var(--color-primary); background: color-mix(in oklab, var(--color-primary) 10%, transparent); }
+  .rec { font-size:.65rem; }
+</style>
+</head>
+<body>
+<main class="max-w-5xl mx-auto px-5 py-10 space-y-12">
+
+<header class="space-y-3">
+  <p class="eyebrow">Approval gate · ship-crew · plan v2 (after debate)</p>
+  <h1 class="text-4xl md:text-5xl font-semibold">VEYRA ORBITAL — launch site + Reserve flow</h1>
+  <p class="opacity-80 max-w-3xl">NexaPay test task, 72 h. Nothing is built yet. Below: seven choices only you can make, the plan, what the debate changed, and the risk map. Design source for this page: DaisyUI <code>luxury</code> (the project has no code yet, so the CDN fallback applies).</p>
+  <div class="flex flex-wrap gap-2">
+    <span class="badge badge-primary">modes: full pipeline, plan debate</span>
+    <span class="badge badge-warning">high-stakes: DB schema, public URL, shared contract</span>
+    <span class="badge badge-ghost">full plan: docs/plan.md</span>
+  </div>
+</header>
+
+<!-- 1. CHOICES -->
+<section class="space-y-5">
+  <h2 class="text-2xl font-semibold">1 · Choices for you <span class="badge badge-error align-middle">7 open</span></h2>
+  <p class="opacity-70">Answer all seven, then send them once at the bottom. Recommendation is marked on each.</p>
+
+  <form id="answers" data-lavish-question="all-choices" class="space-y-5"
+        onsubmit="event.preventDefault(); const fd=new FormData(this); const names=['host','db','currency','earth','clock','art','lost']; const miss=names.filter(n=>!fd.get(n)); const st=document.getElementById('st'); if(miss.length||!(fd.get('clocktext')||'').trim()){ st.textContent='Still open: '+miss.join(', ')+((fd.get('clocktext')||'').trim()?'':' (clock time text)'); return;} const a={}; names.forEach(n=>a[n]=fd.get(n)); a.clocktext=fd.get('clocktext').trim(); a.repo=fd.get('repo'); st.textContent='Queued. Press Send to Agent.'; window.lavish.queuePrompt('Answers to the 7 plan choices (approval is separate).', {tag:'choices', text:'7 choices answered', element:this, queueKey:'all-choices', data:{answers:a}});">
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q1 · Where does the API run?</h3>
+      <label class="opt"><input type="radio" name="host" value="Railway" class="radio radio-primary mt-1"><span><b>Railway</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">NexaPay's own host, no sleep. Needs your browser login, maybe a card on the $5 trial.</span></span></label>
+      <label class="opt"><input type="radio" name="host" value="Render" class="radio radio-primary mt-1"><span><b>Render free</b><br><span class="opacity-70 text-sm">No card. 30–60 s cold start after 15 min idle; a reviewer may see a long spinner. Mitigated by pre-warm + keepalive cron.</span></span></label>
+      <label class="opt"><input type="radio" name="host" value="Workers" class="radio radio-primary mt-1"><span><b>Cloudflare Workers</b><br><span class="opacity-70 text-sm">Zero cold start, wrangler already logged in. But not literally "Node.js backend" as the brief demands.</span></span></label>
+    </div>
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q2 · Database</h3>
+      <label class="opt"><input type="radio" name="db" value="Neon + you paste DATABASE_URL, Docker for local" class="radio radio-primary mt-1"><span><b>Neon free</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">You do a 2-minute browser sign-up and paste the pooled <code>DATABASE_URL</code>; we start Docker Desktop for local dev.</span></span></label>
+      <label class="opt"><input type="radio" name="db" value="Neon + Neon dev branch locally (no Docker)" class="radio radio-primary mt-1"><span><b>Neon, dev branch for local</b><br><span class="opacity-70 text-sm">No Docker. Local tests hit the network; slower CI-less loop.</span></span></label>
+      <label class="opt"><input type="radio" name="db" value="Railway Postgres" class="radio radio-primary mt-1"><span><b>Railway Postgres</b><br><span class="opacity-70 text-sm">One dashboard, but tied to the trial lifetime.</span></span></label>
+    </div>
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q3 · Currency</h3>
+      <label class="opt"><input type="radio" name="currency" value="VC" class="radio radio-primary mt-1"><span><b>Fictional Veyra Credits</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">VC 2.45M / 3.8M / 6.2M per cabin (1–2 guests share the price). Stays clearly fictional.</span></span></label>
+      <label class="opt"><input type="radio" name="currency" value="USD" class="radio radio-primary mt-1"><span><b>Real USD</b><br><span class="opacity-70 text-sm">Reads more grounded to wealthy buyers; invites "is this real?" questions.</span></span></label>
+    </div>
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q4 · Earth look (centrepiece)</h3>
+      <label class="opt"><input type="radio" name="earth" value="NASA" class="radio radio-primary mt-1"><span><b>NASA Blue/Black Marble</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">Photoreal, public domain, ~700 KB WebP, lazy-loaded, static AVIF fallback.</span></span></label>
+      <label class="opt"><input type="radio" name="earth" value="dot-globe" class="radio radio-primary mt-1"><span><b>Stylised dot globe</b><br><span class="opacity-70 text-sm">~40 KB, but closer to the Stripe/GitHub globe cliché.</span></span></label>
+    </div>
+
+    <div class="q space-y-3">
+      <h3 class="font-semibold">Q5 · Repo and 72 h clock</h3>
+      <p class="opacity-70 text-sm">Public GitHub repo <code>veyra-orbital</code> created at first push; commit timestamps will show the window, so agree the start with the recruiter first.</p>
+      <label class="opt"><input type="radio" name="clock" value="repo name ok" class="radio radio-primary mt-1"><span><b>Repo name <code>veyra-orbital</code> is fine</b> <span class="badge badge-primary rec">recommended</span></span></label>
+      <label class="opt"><input type="radio" name="clock" value="different repo name" class="radio radio-primary mt-1"><span><b>Use another name</b> (write it below)</span></label>
+      <input type="hidden" name="repo" value="">
+      <label class="block"><span class="text-sm opacity-70">Clock start (exact time you give / gave the recruiter) and repo name if different</span>
+      <input name="clocktext" class="input input-bordered w-full mt-1" placeholder="e.g. Mon 7 Dec 2026, 10:00 Kyiv"></label>
+    </div>
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q6 · Where the raster art comes from <span class="badge badge-warning">debate result</span></h3>
+      <p class="opacity-70 text-sm">The debate agreed cabin cards and figurative journey objects (capsule, station, parachutes) should be art-directed raster, not hand-drawn SVG. Claude cannot make raster images. Sky, limb, plasma stay code gradients either way. Code placeholders ship first, so no option blocks progress.</p>
+      <label class="opt"><input type="radio" name="art" value="A: human generates from crew prompts" class="radio radio-primary mt-1"><span><b>A · You generate the stills</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">The crew writes the prompts + one shared grade (<code>PROMPTS.md</code>, ready ~hour 8–10). ~1–2 h of your time between hours 10 and 30. Best look.</span></span></label>
+      <label class="opt"><input type="radio" name="art" value="B: crew generates via image skill (needs API key)" class="radio radio-primary mt-1"><span><b>B · Crew generates via the <code>image</code> skill</b><br><span class="opacity-70 text-sm">Needs a Gemini or Replicate API key from you (none set here), a few dollars, more re-rolls.</span></span></label>
+      <label class="opt"><input type="radio" name="art" value="C: NASA photos + heavy grade, cabins stay code" class="radio radio-primary mt-1"><span><b>C · NASA public-domain photos + heavy grade</b><br><span class="opacity-70 text-sm">No cabin interiors exist, so cabins fall back to code; real hardware weakens the fictional brand.</span></span></label>
+    </div>
+
+    <div class="q space-y-2">
+      <h3 class="font-semibold">Q7 · Lost response, then the user edits and resubmits <span class="badge badge-warning">debate result</span></h3>
+      <p class="opacity-70 text-sm">If a booking succeeded but the response was lost, and the user changes the departure, a fresh key could create a second seat on another departure. The plan works under either option; only these differ: the 422 body, key rotation while the outcome is unknown, whether step-4 edit links are disabled, and which panel shows.</p>
+      <label class="opt"><input type="radio" name="lost" value="A: keep key, 422 returns existing reference" class="radio radio-primary mt-1"><span><b>A · Keep the key across edits</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">Server answers 201 if the first attempt never landed, or 422 with the existing reservation's reference, departure and cabin (no personal data). UI offers "Keep this reservation". ~1 h more UI.</span></span></label>
+      <label class="opt"><input type="radio" name="lost" value="B: lock edits until definitive answer" class="radio radio-primary mt-1"><span><b>B · Lock edits until a same-key retry gets a definitive answer</b><br><span class="opacity-70 text-sm">Simpler server and UI; clumsier: the user can feel stuck on Retry.</span></span></label>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button type="submit" class="btn btn-primary">Queue all 7 answers</button>
+      <span id="st" role="status" aria-live="polite" class="text-sm opacity-80"></span>
+    </div>
+  </form>
+</section>
+
+<!-- 2. DECISIONS -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">2 · Decisions already made</h2>
+  <div class="overflow-x-auto rounded-box border border-base-content/10">
+  <table class="table">
+    <thead><tr><th>Decision</th><th>Why</th><th>Rejected</th></tr></thead>
+    <tbody>
+      <tr><td><b>pnpm monorepo</b>: <code>apps/web</code> (Vite, React 19, Tailwind v4), <code>apps/api</code> (Hono on Node 22, Drizzle), <code>packages/shared</code> (zod + catalog)</td><td>One validation source for form and API; matches NexaPay's stack (TanStack Query, RHF+Zod, Drizzle, Radix, Three.js)</td><td>Next.js (pushes to Vercel, not logged in); Express (more glue, weaker typing; cost: reviewers know Express)</td></tr>
+      <tr><td><b>Tier = cabin class</b> (Horizon, Meridian, Zenith)</td><td>Landing tiers, cabins and form step share one catalog</td><td>Tiers × cabins matrix</td></tr>
+      <tr><td><b>Row lock on <code>departure_cabins</code></b> + idempotency key + partial unique index</td><td>Provably correct capacity; concurrency test is the "code I'm proud of"</td><td>SERIALIZABLE + retry (harder to explain live)</td></tr>
+      <tr><td><b>Keep <code>request_hash</code> + 422</b></td><td>Judge verified a reachable path: lost response → edit → resubmit would silently replay the old booking</td><td>Header only / client-generated id</td></tr>
+      <tr><td><b>Centrepiece: rotatable photoreal Earth</b> + station ground track + viewpoints; lazy chunk, static fallback</td><td>Tells the "views" story; hero stays WebGL-free</td><td>Cabin configurator (needs modelled interiors)</td></tr>
+      <tr><td><b>Scroll story = DOM/SVG/canvas driven by pure <code>journeyState(p)</code></b></td><td>Same function renders reduced-motion frames; no second GPU scene</td><td>3D journey</td></tr>
+      <tr><td><b>GSAP + ScrollTrigger + Lenis</b> on landing; Motion only in lazy <code>/reserve</code></td><td>Best pinned-scrub control; smaller landing bundle</td><td>Motion everywhere</td></tr>
+      <tr><td><b>Hero copy as static HTML in <code>index.html</code></b> (not full SSG)</td><td>LCP is real text without waiting for JS; CSS reveal starts at 0–300 ms</td><td>Full SSG (hydration risk)</td></tr>
+      <tr><td><b>Price per cabin</b>, 1–2 guests share</td><td>Fixes the plan's own contradictory example (total 380 000 000)</td><td>Per-guest pricing</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 3. FLOW -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">3 · Flow: reserve, retry and lost response</h2>
+  <svg viewBox="0 0 860 330" role="img" aria-label="Reservation flow" class="w-full rounded-box border border-base-content/10 bg-base-200 p-2">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a227"/></marker></defs>
+    <g font-family="ui-sans-serif,system-ui" font-size="13" fill="#eee">
+      <g stroke="#c9a227" fill="#1b1b1b">
+        <rect x="10" y="20" width="120" height="44" rx="10"/><rect x="170" y="20" width="120" height="44" rx="10"/><rect x="330" y="20" width="120" height="44" rx="10"/><rect x="490" y="20" width="130" height="44" rx="10"/><rect x="660" y="20" width="180" height="44" rx="10"/>
+        <rect x="490" y="130" width="350" height="56" rx="10"/>
+        <rect x="170" y="130" width="280" height="56" rx="10"/>
+        <rect x="10" y="250" width="260" height="56" rx="10"/><rect x="300" y="250" width="260" height="56" rx="10"/><rect x="590" y="250" width="250" height="56" rx="10"/>
+      </g>
+      <text x="70" y="47" text-anchor="middle">1 Date</text><text x="230" y="47" text-anchor="middle">2 Cabin</text><text x="390" y="47" text-anchor="middle">3 Guests</text><text x="555" y="47" text-anchor="middle">4 Review</text><text x="750" y="47" text-anchor="middle">POST + Idempotency-Key</text>
+      <text x="665" y="155" text-anchor="middle">API: lock cabin row → re-check key → count</text><text x="665" y="173" text-anchor="middle">→ insert (unique email/departure)</text>
+      <text x="310" y="155" text-anchor="middle">draft {key, bodyHash, lastOutcome}</text><text x="310" y="173" text-anchor="middle">in sessionStorage; rotate only on changed body</text>
+      <text x="140" y="275" text-anchor="middle">201 success + reference</text><text x="140" y="293" text-anchor="middle">200 replay (same key, same body)</text>
+      <text x="430" y="275" text-anchor="middle">409 sold out → refetch (no-store)</text><text x="430" y="293" text-anchor="middle">fresh cabinsRemaining in body</text>
+      <text x="715" y="275" text-anchor="middle">422 key reused / 429 rate limit</text><text x="715" y="293" text-anchor="middle">UI state + retryAfterSeconds</text>
+    </g>
+    <g stroke="#c9a227" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M130 42H170"/><path d="M290 42H330"/><path d="M450 42H490"/><path d="M620 42H660"/>
+      <path d="M750 64V130"/><path d="M590 186V218H140V250"/><path d="M665 186V232H430V250"/><path d="M740 186V250" />
+    </g>
+  </svg>
+  <ul class="list-disc pl-5 opacity-80 text-sm space-y-1">
+    <li><b>What changes for the visitor:</b> landing paints real headline text immediately; WebGL loads only near the Earth section; the draft survives refresh; sold-out cabins are visible but disabled; a double submit or retry never creates two reservations; success shows a reference.</li>
+    <li><b>Out of scope:</b> checkout/payment, accounts/auth, email sending, admin UI, i18n.</li>
+  </ul>
+</section>
+
+<!-- 4. RISK MAP -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">4 · Risk map</h2>
+  <div class="overflow-x-auto rounded-box border border-base-content/10">
+  <table class="table">
+    <thead><tr><th>Area</th><th>Level</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td><code>apps/api</code> booking transaction, schema, migrations</td><td><span class="badge badge-error">red</span></td><td>DB schema + money-like path + concurrency; hard to reverse once data exists</td></tr>
+      <tr><td><code>packages/shared</code> contract (schemas, errors, quote)</td><td><span class="badge badge-error">red</span></td><td>Cross-area contract; both sides compile against it</td></tr>
+      <tr><td>Deploy: Railway/Neon/Cloudflare, CORS, proxy IP</td><td><span class="badge badge-error">red</span></td><td>Public URL; secrets; a config bug breaks the live demo</td></tr>
+      <tr><td><code>apps/web</code> journey, Earth, hero</td><td><span class="badge badge-warning">yellow</span></td><td>Perf/jank on mobile, iOS pin behaviour; 45 of 100 points</td></tr>
+      <tr><td><code>apps/web</code> reserve flow</td><td><span class="badge badge-warning">yellow</span></td><td>Error-state matrix, draft/key lifecycle</td></tr>
+      <tr><td>New deps (GSAP, Lenis, R3F, three, Motion, Drizzle, Hono)</td><td><span class="badge badge-warning">yellow</span></td><td>Bundle budget ≈130 KB gz landing, Earth chunk ≤260 KB lazy</td></tr>
+      <tr><td>Docs, README, AI_NOTES, prompts</td><td><span class="badge badge-success">green</span></td><td>No runtime impact</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 5. DEBATE -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">5 · What the debate changed</h2>
+  <p class="opacity-70 text-sm">9 agents on 3 axes (approach, contract, correctness), 10 admissible points, 0 dropped. Round 2 and the judge ran on <code>approach</code> only (defenders had already conceded the rest independently); one judge, not three. Record: <code>docs/reviews/2026-12-02-plan-debate.md</code>.</p>
+  <div class="grid md:grid-cols-2 gap-3">
+    <div class="card card-border"><div class="card-body p-4 text-sm"><b>Upheld and applied</b>
+      <ul class="list-disc pl-4 space-y-1">
+        <li>Retry of a succeeded booking returned "sold out": idempotency re-check now runs after the row lock</li>
+        <li><code>/availability</code> was HTTP-cached: now <code>no-store</code>, fresh counts in the 409 body</li>
+        <li>No client IP source behind Railway, CORS hid <code>Retry-After</code>: <code>TRUSTED_PROXY_HOPS</code>, expose headers</li>
+        <li>Plan's own example contradicted its pricing rule; units named; one <code>quoteTotalMinor</code></li>
+        <li>Age rule lived server-only: now in the shared schema factory</li>
+        <li>LCP target impossible in an SPA with masked headline: hero HTML prerendered</li>
+        <li>Hand-drawn SVG art risk: raster layers for cabins and objects</li>
+        <li>No cut-list: ranked tiers and hard checkpoints (art final by hour 36)</li>
+      </ul></div></div>
+    <div class="card card-border"><div class="card-body p-4 text-sm"><b>Rejected or narrowed</b>
+      <ul class="list-disc pl-4 space-y-1">
+        <li>Drop <code>request_hash</code> + 422: <b>rejected</b> by the judge (reachable via edit after lost response)</li>
+        <li>Replace the journey with image slideshow: <b>narrowed</b> (motion would suffer; only objects and cabins go raster)</li>
+        <li>Judge's blind spot (second seat on another departure): became Q7</li>
+      </ul></div></div>
+  </div>
+</section>
+
+<!-- 6. WORK -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">6 · Work: 48 conventional commits, ~72 h</h2>
+  <div class="overflow-x-auto rounded-box border border-base-content/10">
+  <table class="table table-sm">
+    <thead><tr><th>Group</th><th>Area</th><th>Est.</th><th>Order</th></tr></thead>
+    <tbody>
+      <tr><td>A Foundation (workspace, lint, CI)</td><td>repo root</td><td>~2 h</td><td>first, alone</td></tr>
+      <tr><td>B Shared (schemas, catalog, errors, quote)</td><td><code>packages/shared</code></td><td>~2 h</td><td>parallel track 1</td></tr>
+      <tr><td>C API (Hono, Drizzle, transaction, tests, rate limit, deploy)</td><td><code>apps/api</code></td><td>~7 h</td><td>after B</td></tr>
+      <tr><td>D Web foundation (tokens, type, motion infra, primitives)</td><td><code>apps/web</code></td><td>~3 h</td><td>parallel track 2; blocks E, F</td></tr>
+      <tr><td>E Landing: hero, manifesto, journey, station, Earth, tiers, FAQ, footer</td><td><code>apps/web</code></td><td>~24 h</td><td>WEB-1 + WEB-2 in parallel</td></tr>
+      <tr><td>F Reserve flow (4 steps, states, draft, errors)</td><td><code>apps/web</code></td><td>~8 h</td><td>WEB-3, after D and B</td></tr>
+      <tr><td>G Polish, perf, a11y, deploy, README, AI_NOTES, video</td><td>all</td><td>~8 h</td><td>last; deploy smoke test already on day 1</td></tr>
+    </tbody>
+  </table></div>
+  <p class="text-sm opacity-80"><b>Design skills are mandatory per section:</b> <code>apple-design</code>, <code>emil-design-eng</code>, <code>impeccable</code>, <code>frontend-design</code>, <code>animate</code>, <code>choreograph</code>, <code>animation-performance</code>; <code>visual-qa</code> reviews each section with <code>review-animations</code>. Commits carry <code>AI-Assist</code> and <code>Skills</code> trailers for AI_NOTES. Developers work in <code>.worktrees/</code> inside the repo, linear history, no squash; only the conductor pushes.</p>
+  <details class="collapse collapse-arrow border border-base-content/10"><summary class="collapse-title font-semibold">Cut-list and hard checkpoints</summary>
+    <div class="collapse-content text-sm space-y-2">
+      <p><b>Checkpoints:</b> h12 live shell + API health · h24 hero final, journey with placeholders, reserve steps 1–3 live · <b>h36 journey and cabin art final or ship code placeholders permanently</b> · h48 reserve end-to-end on prod, Earth interactive · h60 feature freeze · h66 video + AI_NOTES · h70 submitted.</p>
+      <p><b>Cut first:</b> Earth day scrubber, footer UTC clock, hero parallax, manifesto scrub, mobile bottom-sheet summary, experience glyphs, custom OG, Playwright sold-out spec. <b>Cut second:</b> journey raster art, cabin stills, Earth clouds/city lights, docking reticle, final-CTA limb animation. <b>Never cut:</b> live deploy, hero 3 s + LCP, four-chapter journey, interactive Earth, tiers/FAQ/footer, full reserve flow, locked transaction + concurrency test, reduced-motion paths, 375–1920 responsive, README/AI_NOTES/video.</p>
+    </div></details>
+  <details class="collapse collapse-arrow border border-base-content/10"><summary class="collapse-title font-semibold">API contract (summary)</summary>
+    <div class="collapse-content text-sm space-y-1">
+      <p><code>GET /api/health</code> · <code>GET /api/availability</code> (<code>no-store</code>; departures with <code>cabinsTotal</code>, <code>cabinsRemaining</code>, <code>pricePerCabinMinor</code>) · <code>POST /api/reservations</code> with required <code>Idempotency-Key</code>: 201 created, 200 replay, 400 validation (<code>details[].path</code>), 409 <code>CABIN_SOLD_OUT</code> / <code>DUPLICATE_RESERVATION</code>, 422 <code>IDEMPOTENCY_KEY_REUSED</code>, 429 with <code>retryAfterSeconds</code>. 13 error codes in a closed union; full JSON in <code>docs/plan.md</code> §4.</p>
+    </div></details>
+</section>
+
+<!-- 7. APPROVAL -->
+<section class="space-y-4 q">
+  <h2 class="text-2xl font-semibold">7 · Approval</h2>
+  <p class="opacity-80">Answering the choices is not approval. Approve only after Q1–Q7 are answered; or ask for changes by annotating anything above or sending a message.</p>
+  <form data-lavish-question="approval" onsubmit="event.preventDefault(); window.lavish.queuePrompt('approved — go build', {tag:'approval', text:'Approved: go', element:this, queueKey:'approval', data:{approved:true}}); document.getElementById('ap').textContent='Queued. Press Send to Agent.';">
+    <label class="flex items-start gap-3"><input type="checkbox" required class="checkbox checkbox-primary mt-1"><span>I have answered all seven choices and approve plan v2. Start building (Step 3, developers in parallel).</span></label>
+    <div class="flex items-center gap-4 mt-3"><button class="btn btn-primary" type="submit">Approve: go</button><span id="ap" role="status" aria-live="polite" class="text-sm opacity-80"></span></div>
+  </form>
+</section>
+
+</main>
+</body>
+</html>
