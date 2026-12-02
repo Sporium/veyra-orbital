@@ -1,0 +1,240 @@
+/*
+ * Nav. Transparent over the hero, solid after 80 vh, hides on scroll down. The bar only ever
+ * animates transform and opacity; the solid state fades a background layer in (never the
+ * backdrop-filter itself), and the blur is dropped while the Earth section is in view.
+ */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  transition: transform 500ms var(--ease-drift);
+}
+.nav[data-hidden] {
+  transform: translateY(-110%);
+  transition-duration: 320ms;
+  transition-timing-function: var(--ease-exit);
+}
+.nav__bg {
+  position: absolute;
+  inset: 0;
+  background: rgb(5 6 8 / 0.7);
+  border-bottom: 1px solid var(--color-line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-ui);
+  pointer-events: none;
+}
+.nav[data-solid] .nav__bg {
+  opacity: 1;
+}
+/* The blur would composite every frame over WebGL. */
+.nav[data-noblur] .nav__bg {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(5 6 8 / 0.92);
+}
+.nav__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--spacing-margin) 18px;
+}
+.nav__mark {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+  color: var(--color-bone);
+  text-decoration: none;
+  white-space: nowrap;
+  /* The tracking adds trailing space after the last glyph: pull it back so the optical edge aligns. */
+  margin-right: -0.3em;
+}
+.nav__links {
+  display: none;
+  gap: clamp(20px, 3vw, 44px);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.nav__link {
+  position: relative;
+  display: inline-block;
+  padding-block: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  font-weight: 450;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--color-mist);
+  text-decoration: none;
+  transition: color var(--dur-ui) var(--ease-ui);
+}
+.nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background: var(--color-terminator);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 420ms var(--ease-poster);
+}
+.nav__link:hover,
+.nav__link:focus-visible,
+.nav__link[aria-current='true'] {
+  color: var(--color-bone);
+}
+.nav__link:hover::after,
+.nav__link:focus-visible::after,
+.nav__link[aria-current='true']::after {
+  transform: scaleX(1);
+}
+.nav__end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav__cta {
+  display: none;
+}
+.nav__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  font-weight: 500;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--color-bone);
+}
+.nav__menu-bars {
+  position: relative;
+  width: 18px;
+  height: 7px;
+}
+.nav__menu-bars::before,
+.nav__menu-bars::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+}
+.nav__menu-bars::before {
+  top: 0;
+}
+.nav__menu-bars::after {
+  bottom: 0;
+}
+@media (min-width: 900px) {
+  .nav__links {
+    display: flex;
+  }
+  .nav__cta {
+    display: inline-flex;
+  }
+  .nav__menu {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  /* On small screens the pill stays beside the menu button, compact. */
+  .nav__cta {
+    display: inline-flex;
+    min-height: 40px;
+    padding-inline: 18px;
+  }
+}
+
+/* Full-screen sheet (mobile). A native dialog: focus trap, Esc and inert background come free. */
+.nav-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-void);
+  color: var(--color-bone);
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 600ms var(--ease-aperture);
+}
+.nav-sheet[open][data-open] {
+  clip-path: inset(0);
+}
+.nav-sheet::backdrop {
+  background: transparent;
+}
+.nav-sheet__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--spacing-margin)
+    calc(32px + env(safe-area-inset-bottom, 0px));
+}
+.nav-sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-sheet__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav-sheet__link {
+  display: block;
+  padding-block: 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-display-l);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--color-bone);
+  text-decoration: none;
+  font-variation-settings: 'opsz' 72;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 500ms var(--ease-drift),
+    transform 700ms var(--ease-drift);
+  transition-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+.nav-sheet[data-open] .nav-sheet__link {
+  opacity: 1;
+  transform: none;
+}
+.nav-sheet__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+:root[data-motion='reduced'] .nav,
+:root[data-motion='reduced'] .nav__bg,
+:root[data-motion='reduced'] .nav-sheet,
+:root[data-motion='reduced'] .nav-sheet__link {
+  transition-duration: 1ms;
+  transition-delay: 0ms;
+}

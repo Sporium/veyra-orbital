@@ -1,6 +1,7 @@
 import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { ChromePortal } from '../components/layout/ChromePortal';
+import { Nav } from '../components/layout/Nav';
 import { SkipLink } from '../components/layout/SkipLink';
 import { useFx } from '../lib/fx/load-fx';
 import { useHeroStatic } from '../lib/hero-static';
@@ -25,6 +26,7 @@ export function Shell() {
     <>
       <ChromePortal slot="top">
         <SkipLink />
+        <Nav />
       </ChromePortal>
       <RouteErrorBoundary>
         <Suspense fallback={null}>
