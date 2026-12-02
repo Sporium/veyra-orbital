@@ -1,0 +1,147 @@
+/*
+ * Custom cursor (design-v3 §4). Loaded with the fx chunk, so touch, calm and reduced motion never
+ * download it. Positioning is transform only; the ring's size is a scale, never width/height.
+ * mix-blend-mode is used on the 6 px dot only.
+ */
+html[data-cursor-on],
+html[data-cursor-on] * {
+  cursor: none;
+}
+/* Text entry keeps the native I-beam (the custom cursor hides in the `text` state). */
+html[data-cursor-on]
+  :is(input, textarea, select, [contenteditable='true'], dialog form, dialog form *) {
+  cursor: auto;
+}
+html[data-cursor-on]
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='submit']),
+    textarea,
+    [contenteditable='true']
+  ) {
+  cursor: text;
+}
+
+#cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--z-cursor);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-ui);
+}
+#cursor[data-visible] {
+  opacity: 1;
+}
+#cursor[data-state='text'] {
+  opacity: 0;
+}
+
+#cursor .dot,
+#cursor .halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+#cursor .dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-bone);
+  mix-blend-mode: difference;
+  transition: opacity var(--dur-ui) var(--ease-ui);
+}
+
+/* The ring is a wrapper that JS translates; .shape scales; .label does not. */
+#cursor .halo {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  --s: 1;
+  --press: 1;
+}
+#cursor .shape {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(1px / var(--s)) solid var(--color-line-strong);
+  background: transparent;
+  transform: scale(calc(var(--s) * var(--press)));
+  transition:
+    transform var(--dur-ui) var(--ease-ui),
+    background-color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
+}
+#cursor .label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--color-bone);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease-ui);
+}
+
+#cursor[data-state='link'] .shape {
+  --s: 1.6;
+  background: rgb(236 230 218 / 0.08);
+}
+#cursor[data-state='link'] .dot {
+  opacity: 0;
+}
+
+#cursor[data-state='view'] .shape,
+#cursor[data-state='drag'] .shape,
+#cursor[data-state='rotate'] .shape {
+  border-color: var(--color-bone);
+  background: rgb(5 6 8 / 0.35);
+}
+#cursor[data-state='view'] .shape {
+  --s: 2.667; /* 96 px */
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-drift);
+}
+#cursor[data-state='drag'] .shape,
+#cursor[data-state='rotate'] .shape {
+  --s: 2; /* 72 px */
+}
+#cursor[data-state='view'] .dot,
+#cursor[data-state='drag'] .dot,
+#cursor[data-state='rotate'] .dot {
+  opacity: 0;
+}
+#cursor[data-state='view'] .label,
+#cursor[data-state='drag'] .label,
+#cursor[data-state='rotate'] .label {
+  opacity: 1;
+}
+#cursor[data-pressed][data-state='drag'] .halo {
+  --press: 0.85;
+}
+
+#cursor[data-state='disabled'] .shape {
+  border-color: var(--color-dust);
+  --s: 1.2;
+  transition-duration: var(--dur-micro);
+}
+/* Hairline diagonal slash across the disabled ring. */
+#cursor .slash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 100%;
+  background: var(--color-dust);
+  transform: translate(-50%, -50%) rotate(45deg) scaleY(0);
+  transition: transform var(--dur-micro) var(--ease-ui);
+}
+#cursor[data-state='disabled'] .slash {
+  transform: translate(-50%, -50%) rotate(45deg) scaleY(1);
+}

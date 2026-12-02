@@ -17,7 +17,8 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   // Void on terminator is above 8:1. The accent stays on the one action per viewport.
-  primary: 'bg-terminator text-void hover:bg-flare',
+  primary:
+    'bg-terminator text-void hover:bg-[color-mix(in_srgb,var(--color-terminator)_86%,var(--color-bone))]',
   ghost: 'border border-line-strong text-bone hover:border-bone/60 hover:bg-bone/8',
   quiet: 'text-mist hover:text-bone',
 };

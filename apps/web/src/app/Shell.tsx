@@ -2,6 +2,7 @@ import { Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { ChromePortal } from '../components/layout/ChromePortal';
 import { SkipLink } from '../components/layout/SkipLink';
+import { useFx } from '../lib/fx/load-fx';
 import { useHeroStatic } from '../lib/hero-static';
 import { scrollToTarget } from '../lib/scroll';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
@@ -13,6 +14,7 @@ import { RouteErrorBoundary } from './RouteErrorBoundary';
 export function Shell() {
   const { pathname, hash } = useLocation();
   useHeroStatic();
+  useFx();
 
   // New page, new scroll position (unless the URL points at an anchor).
   useEffect(() => {
