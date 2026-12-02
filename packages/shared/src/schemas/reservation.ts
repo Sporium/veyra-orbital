@@ -141,3 +141,46 @@ export function makeReservationSchema({ launchDate }: { launchDate: string }) {
 }
 
 export type Reservation = z.output<ReturnType<typeof makeReservationSchema>>;
+
+export type ReservationStep = 1 | 2 | 3;
+
+/**
+ * Per-step sub-schemas for the multi-step form (non-strict, so a resolver can be handed the whole
+ * form state). Step 3 carries `guests` because the companion rule depends on it.
+ */
+export function makeReservationSteps({ launchDate }: { launchDate: string }) {
+  assertLaunchDate(launchDate);
+  return {
+    departure: z.object({ departureId: reservationShape.departureId }),
+    cabin: z
+      .object({ cabin: reservationShape.cabin, guests: reservationShape.guests })
+      .superRefine((value, ctx) => addCapacityIssue(value, ctx)),
+    details: z
+      .object({
+        guests: reservationShape.guests,
+        lead: leadSchema,
+        companion: companionSchema.optional(),
+        notes: notesSchema,
+        consent: consentSchema,
+      })
+      .superRefine((value, ctx) => {
+        addCompanionIssue(value, ctx);
+        addAgeIssues(launchDate, value, ctx);
+      }),
+  };
+}
+
+const STEP_BY_ROOT: Readonly<Record<string, ReservationStep>> = {
+  departureId: 1,
+  cabin: 2,
+  guests: 2,
+};
+
+/**
+ * Maps a `details[].path` from a VALIDATION_FAILED response (dotted string or path array) to the
+ * step that owns the field. Everything about the guests, notes and consent lives on step 3.
+ */
+export function stepForPath(path: string | readonly (string | number | symbol)[]): ReservationStep {
+  const root = typeof path === 'string' ? path.split('.')[0] : path[0];
+  return (typeof root === 'string' ? STEP_BY_ROOT[root] : undefined) ?? 3;
+}

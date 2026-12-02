@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { makeReservationSchema, reservationBaseSchema } from './reservation';
+import {
+  makeReservationSchema,
+  makeReservationSteps,
+  reservationBaseSchema,
+  stepForPath,
+} from './reservation';
 import { LAUNCH_DATE, validReservation } from './fixtures';
 
 function paths(input: unknown): string[] {
@@ -151,5 +156,58 @@ describe('makeReservationSchema age rule', () => {
 
   it('refuses a malformed launch date', () => {
     expect(() => makeReservationSchema({ launchDate: '14/03/2031' })).toThrow(RangeError);
+  });
+});
+
+describe('makeReservationSteps', () => {
+  const steps = makeReservationSteps({ launchDate: LAUNCH_DATE });
+  const valid = validReservation();
+
+  it('validates the departure step on its own', () => {
+    expect(steps.departure.safeParse({ departureId: valid.departureId }).success).toBe(true);
+    expect(steps.departure.safeParse({}).success).toBe(false);
+  });
+
+  it('validates cabin and capacity on the cabin step', () => {
+    expect(steps.cabin.safeParse({ cabin: 'meridian', guests: 2 }).success).toBe(true);
+    const bad = steps.cabin.safeParse({ cabin: 'horizon', guests: 2 });
+    expect(bad.success).toBe(false);
+    if (!bad.success) expect(bad.error.issues[0]?.path).toEqual(['guests']);
+  });
+
+  it('applies the age rule on the details step, ignoring the other steps fields', () => {
+    expect(steps.details.safeParse(valid).success).toBe(true);
+    const young = steps.details.safeParse({
+      ...valid,
+      lead: { ...valid.lead, dateOfBirth: '2013-03-15' },
+    });
+    expect(young.success).toBe(false);
+    if (!young.success) expect(young.error.issues[0]?.path).toEqual(['lead', 'dateOfBirth']);
+  });
+
+  it('requires the companion on the details step when guests is 2', () => {
+    const missing = steps.details.safeParse({ ...valid, companion: undefined });
+    expect(missing.success).toBe(false);
+    if (!missing.success) expect(missing.error.issues[0]?.path).toEqual(['companion']);
+  });
+});
+
+describe('stepForPath', () => {
+  it('maps paths to the step that owns the field', () => {
+    expect(stepForPath('departureId')).toBe(1);
+    expect(stepForPath('cabin')).toBe(2);
+    expect(stepForPath('guests')).toBe(2);
+    expect(stepForPath('lead.dateOfBirth')).toBe(3);
+    expect(stepForPath('companion.firstName')).toBe(3);
+    expect(stepForPath('companion')).toBe(3);
+    expect(stepForPath('notes')).toBe(3);
+    expect(stepForPath('consent.terms')).toBe(3);
+  });
+
+  it('accepts path arrays and falls back to step 3 for unknown roots', () => {
+    expect(stepForPath(['lead', 'email'])).toBe(3);
+    expect(stepForPath(['guests'])).toBe(2);
+    expect(stepForPath('')).toBe(3);
+    expect(stepForPath([])).toBe(3);
   });
 });
