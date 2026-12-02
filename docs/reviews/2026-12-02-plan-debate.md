@@ -1,7 +1,7 @@
 # Debate — Is docs/plan.md the right plan for the VEYRA ORBITAL test task?
 
 2026-12-02 · subject: docs/plan.md (660 lines) · axes: approach, contract, correctness
-Agents: 11 (3 challengers + 3 defenders in round 1, 1 + 1 in round 2, 1 judge... plus 2 extra counted in rounds) · rounds: 2 + judgement (approach only)
+Agents: 9 (3 challengers + 3 defenders in round 1, 1 + 1 in round 2, 1 judge) · rounds: 2 + judgement (approach only)
 
 Deviations from the protocol, stated openly:
 - Round 2 and judgement ran on `approach` only. On `contract` and `correctness` the two isolated defenders independently conceded the same weaknesses the challengers found, so those became agreed actions.
