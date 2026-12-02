@@ -8,6 +8,7 @@ import { onError, onNotFound } from './middleware/errors';
 import { requestId } from './middleware/request-id';
 import { availabilityRoutes } from './routes/availability';
 import { healthRoutes } from './routes/health';
+import { reservationRoutes } from './routes/reservations';
 import type { AppEnv } from './types';
 
 export interface AppDeps {
@@ -55,6 +56,7 @@ export function createApp(deps: AppDeps) {
 
   app.route('/health', healthRoutes(deps.pool, env));
   app.route('/availability', availabilityRoutes(deps.pool));
+  app.route('/reservations', reservationRoutes(deps.pool));
 
   app.onError(onError);
   app.notFound(onNotFound);

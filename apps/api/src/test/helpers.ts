@@ -27,3 +27,32 @@ export async function resetDb(pool: Pool): Promise<void> {
 export function testApp(pool: Pool, envOverrides: Record<string, string> = {}) {
   return createApp({ env: testEnv(envOverrides), pool, logger: silentLogger });
 }
+
+export interface PostOptions {
+  key?: string | null;
+  headers?: Record<string, string>;
+  raw?: string;
+  ip?: string;
+}
+
+/** POST /api/reservations with a fresh idempotency key unless told otherwise. */
+export function postReservation(
+  app: ReturnType<typeof testApp>,
+  body: unknown,
+  { key = crypto.randomUUID(), headers = {}, raw, ip }: PostOptions = {},
+) {
+  const h: Record<string, string> = { 'Content-Type': 'application/json', ...headers };
+  if (key) h['Idempotency-Key'] = key;
+  if (ip) h['X-Forwarded-For'] = ip;
+  return app.request('/api/reservations', {
+    method: 'POST',
+    headers: h,
+    body: raw ?? JSON.stringify(body),
+  });
+}
+
+/** Id of the seeded departure with the given code. */
+export async function departureId(pool: Pool, code = 'VO-31-03'): Promise<string> {
+  const { rows } = await pool.query('select id from departures where code = $1', [code]);
+  return rows[0].id as string;
+}
