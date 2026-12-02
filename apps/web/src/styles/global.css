@@ -1,0 +1,121 @@
+/*
+ * Base layer on top of Tailwind's preflight: page, selection, focus ring, grain, Lenis hooks and the
+ * reduced-motion contract. Keep it small; components own their own styling.
+ */
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Reserve the scrollbar gutter so the page never shifts when a modal locks scroll. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--color-void);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-terminator);
+    color: var(--color-void);
+  }
+
+  /* One focus ring for everything interactive, including the static hero CTAs. */
+  :focus-visible {
+    outline: 2px solid var(--color-terminator);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Numbers in instruments never jitter. */
+  .tnum {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+/*
+ * Grain: a static SVG noise tile at 3% (2% on small screens). It kills banding on the dark
+ * gradients and unifies code light with photo plates. Never animated. Above content, below the
+ * cursor; sections that host WebGL set `isolation: isolate` and sit above it via their own stacking.
+ */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+@media (min-width: 768px) {
+  body::after {
+    opacity: 0.03;
+  }
+}
+
+/* Lenis (https://github.com/darkroomengineering/lenis#basic-usage). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/*
+ * Reduced-motion contract. The motion level is on <html data-motion>, set before first paint by
+ * the head script, and mirrored by the OS media query so it holds even without JS. At `reduced`
+ * every entrance collapses to a short fade, which components get for free by using the duration
+ * tokens. Components that loop or scrub must also check the level in JS (see lib/motion-level).
+ */
+:root[data-motion='reduced'] {
+  scroll-behavior: auto;
+  --dur-micro: 1ms;
+  --dur-ui: 120ms;
+  --dur-reveal: 200ms;
+  --dur-scene: 200ms;
+  --dur-hero: 300ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']):not([data-motion='calm']) {
+    scroll-behavior: auto;
+    --dur-micro: 1ms;
+    --dur-ui: 120ms;
+    --dur-reveal: 200ms;
+    --dur-scene: 200ms;
+    --dur-hero: 300ms;
+  }
+}
+/* Decorative loops never run at `reduced`. Mark them with .loop. */
+:root[data-motion='reduced'] .loop {
+  animation: none !important;
+}
