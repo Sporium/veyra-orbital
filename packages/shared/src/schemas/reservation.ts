@@ -49,32 +49,31 @@ const reservationShape = {
   website: honeypotSchema,
 };
 
-export type ReservationDraft = {
-  guests: number;
-  cabin?: (typeof CABIN_CODES)[number] | undefined;
-  companion?: unknown;
-};
+type CabinCodeValue = (typeof CABIN_CODES)[number];
 
-/** Cross-field rules that need no launch date: cabin capacity and the companion pairing. */
-export function addStructuralIssues(value: ReservationDraft, ctx: z.RefinementCtx): void {
-  if (
-    value.cabin !== undefined &&
-    value.guests <= 2 &&
-    value.guests > CABINS[value.cabin].capacityGuests
-  ) {
-    const { name, capacityGuests } = CABINS[value.cabin];
+/** Capacity rule: the guest count must fit the chosen cabin. */
+export function addCapacityIssue(
+  value: { guests: number; cabin?: CabinCodeValue | undefined },
+  ctx: z.RefinementCtx,
+): void {
+  if (value.cabin === undefined || value.guests > 2) return;
+  const { name, capacityGuests } = CABINS[value.cabin];
+  if (value.guests > capacityGuests) {
     ctx.addIssue({
       code: 'custom',
       path: ['guests'],
       message: `${name} fits ${capacityGuests} guest${capacityGuests === 1 ? '' : 's'}.`,
     });
   }
+}
+
+/** Companion pairing: present if and only if there are two guests. */
+export function addCompanionIssue(
+  value: { guests: number; companion?: unknown },
+  ctx: z.RefinementCtx,
+): void {
   if (value.guests === 2 && value.companion === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['companion'],
-      message: 'Add your companion.',
-    });
+    ctx.addIssue({ code: 'custom', path: ['companion'], message: 'Add your companion.' });
   }
   if (value.guests === 1 && value.companion !== undefined) {
     ctx.addIssue({
@@ -86,9 +85,10 @@ export function addStructuralIssues(value: ReservationDraft, ctx: z.RefinementCt
 }
 
 /** Shape, structure and normalisation. No launch date is known yet, so no age rule. */
-export const reservationBaseSchema = z
-  .strictObject(reservationShape)
-  .superRefine((value, ctx) => addStructuralIssues(value, ctx));
+export const reservationBaseSchema = z.strictObject(reservationShape).superRefine((value, ctx) => {
+  addCapacityIssue(value, ctx);
+  addCompanionIssue(value, ctx);
+});
 
 export type ReservationInput = z.input<typeof reservationBaseSchema>;
 export type ReservationNormalised = z.output<typeof reservationBaseSchema>;
