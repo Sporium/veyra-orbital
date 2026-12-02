@@ -26,7 +26,7 @@
 <header class="space-y-3">
   <p class="eyebrow">Approval gate · ship-crew · plan v2 (after debate)</p>
   <h1 class="text-4xl md:text-5xl font-semibold">VEYRA ORBITAL — launch site + Reserve flow</h1>
-  <p class="opacity-80 max-w-3xl">NexaPay test task, 72 h. Nothing is built yet. Below: seven choices only you can make, the plan, what the debate changed, and the risk map. Design source for this page: DaisyUI <code>luxury</code> (the project has no code yet, so the CDN fallback applies).</p>
+  <p class="opacity-80 max-w-3xl">NexaPay test task, 72 h. Nothing is built yet. Below: five open choices (two more you already answered), the plan, what the debate changed, and the risk map. Design source for this page: DaisyUI <code>luxury</code> (the project has no code yet, so the CDN fallback applies).</p>
   <div class="flex flex-wrap gap-2">
     <span class="badge badge-primary">modes: full pipeline, plan debate</span>
     <span class="badge badge-warning">high-stakes: DB schema, public URL, shared contract</span>
@@ -36,34 +36,33 @@
 
 <!-- 1. CHOICES -->
 <section class="space-y-5">
-  <h2 class="text-2xl font-semibold">1 · Choices for you <span class="badge badge-error align-middle">7 open</span></h2>
-  <p class="opacity-70">Answer all seven, then send them once at the bottom. Recommendation is marked on each.</p>
+  <h2 class="text-2xl font-semibold">1 · Choices for you <span class="badge badge-error align-middle">5 open</span></h2>
+  <p class="opacity-70">Answer the open ones, then send them once at the bottom. Recommendation is marked on each.</p>
 
   <form id="answers" data-lavish-question="all-choices" class="space-y-5"
-        onsubmit="event.preventDefault(); const fd=new FormData(this); const names=['host','db','currency','earth','clock','art','lost']; const miss=names.filter(n=>!fd.get(n)); const st=document.getElementById('st'); if(miss.length||!(fd.get('clocktext')||'').trim()){ st.textContent='Still open: '+miss.join(', ')+((fd.get('clocktext')||'').trim()?'':' (clock time text)'); return;} const a={}; names.forEach(n=>a[n]=fd.get(n)); a.clocktext=fd.get('clocktext').trim(); a.repo=fd.get('repo'); st.textContent='Queued. Press Send to Agent.'; window.lavish.queuePrompt('Answers to the 7 plan choices (approval is separate).', {tag:'choices', text:'7 choices answered', element:this, queueKey:'all-choices', data:{answers:a}});">
+        onsubmit="event.preventDefault(); const fd=new FormData(this); const names=['host','earth','clock','art','lost']; const miss=names.filter(n=>!fd.get(n)); const st=document.getElementById('st'); if(miss.length||!(fd.get('clocktext')||'').trim()){ st.textContent='Still open: '+miss.join(', ')+((fd.get('clocktext')||'').trim()?'':' (clock time text)'); return;} const a={}; names.forEach(n=>a[n]=fd.get(n)); a.clocktext=fd.get('clocktext').trim(); a.repo=fd.get('repo'); st.textContent='Queued. Press Send to Agent.'; window.lavish.queuePrompt('Answers to the open plan choices (approval is separate).', {tag:'choices', text:'Open choices answered', element:this, queueKey:'all-choices', data:{answers:a}});">
 
     <div class="q space-y-2">
-      <h3 class="font-semibold">Q1 · Where does the API run?</h3>
-      <label class="opt"><input type="radio" name="host" value="Railway" class="radio radio-primary mt-1"><span><b>Railway</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">NexaPay's own host, no sleep. Needs your browser login, maybe a card on the $5 trial.</span></span></label>
-      <label class="opt"><input type="radio" name="host" value="Render" class="radio radio-primary mt-1"><span><b>Render free</b><br><span class="opacity-70 text-sm">No card. 30–60 s cold start after 15 min idle; a reviewer may see a long spinner. Mitigated by pre-warm + keepalive cron.</span></span></label>
-      <label class="opt"><input type="radio" name="host" value="Workers" class="radio radio-primary mt-1"><span><b>Cloudflare Workers</b><br><span class="opacity-70 text-sm">Zero cold start, wrangler already logged in. But not literally "Node.js backend" as the brief demands.</span></span></label>
+      <h3 class="font-semibold">Q1 · Everything local in Docker, so how does the reviewer reach it? <span class="badge badge-warning">needs your call</span></h3>
+      <p class="opacity-70 text-sm"><b>Your answer so far:</b> the server is ours/local, Postgres local, all wrapped in Docker. Good: <code>docker compose up</code> runs web + api + postgres in one command. But the NexaPay brief says <i>"Deployed and publicly accessible"</i> and they will open a live URL, possibly days later. So which public path?</p>
+      <label class="opt"><input type="radio" name="host" value="Docker images, deploy same containers to a free host (Railway/Fly/Render)" class="radio radio-primary mt-1"><span><b>Dockerised everything + deploy the same images to a free host</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">Dev is fully local in compose. Public URL = same containers on Railway/Fly/Render with a hosted Postgres (Neon). Always on, nothing depends on your Mac. We decide the host at hour ~12 so it does not block building.</span></span></label>
+      <label class="opt"><input type="radio" name="host" value="Cloudflare Tunnel from my machine (compose stays up)" class="radio radio-primary mt-1"><span><b>Cloudflare Tunnel from your machine</b><br><span class="opacity-70 text-sm">Stable public URL pointing at your local compose. Free and no hosting account. Risk: the site is down whenever your Mac sleeps or is offline, including during their review. Needs a domain on Cloudflare for a stable name.</span></span></label>
+      <label class="opt"><input type="radio" name="host" value="Own VPS/server I already have" class="radio radio-primary mt-1"><span><b>A server you already own (VPS / home server)</b><br><span class="opacity-70 text-sm">Compose runs there 24/7. Tell us the host and how we reach it (SSH). Closest to "our local server" with a public address.</span></span></label>
+    </div>
+
+    <div class="q space-y-1 opacity-90">
+      <h3 class="font-semibold">Q2 · Database <span class="badge badge-success">answered</span></h3>
+      <p class="text-sm opacity-80">PostgreSQL in Docker (compose service, named volume, migrations on start). Dev and tests use it; no Neon needed unless the public host requires a hosted DB.</p>
+    </div>
+
+    <div class="q space-y-1 opacity-90">
+      <h3 class="font-semibold">Q3 · Currency <span class="badge badge-success">answered</span></h3>
+      <p class="text-sm opacity-80">Virtual coins: <b>Veyra Credits (VC)</b>, VC 2.45M / 3.8M / 6.2M per cabin. Integer minor units in the DB.</p>
     </div>
 
     <div class="q space-y-2">
-      <h3 class="font-semibold">Q2 · Database</h3>
-      <label class="opt"><input type="radio" name="db" value="Neon + you paste DATABASE_URL, Docker for local" class="radio radio-primary mt-1"><span><b>Neon free</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">You do a 2-minute browser sign-up and paste the pooled <code>DATABASE_URL</code>; we start Docker Desktop for local dev.</span></span></label>
-      <label class="opt"><input type="radio" name="db" value="Neon + Neon dev branch locally (no Docker)" class="radio radio-primary mt-1"><span><b>Neon, dev branch for local</b><br><span class="opacity-70 text-sm">No Docker. Local tests hit the network; slower CI-less loop.</span></span></label>
-      <label class="opt"><input type="radio" name="db" value="Railway Postgres" class="radio radio-primary mt-1"><span><b>Railway Postgres</b><br><span class="opacity-70 text-sm">One dashboard, but tied to the trial lifetime.</span></span></label>
-    </div>
-
-    <div class="q space-y-2">
-      <h3 class="font-semibold">Q3 · Currency</h3>
-      <label class="opt"><input type="radio" name="currency" value="VC" class="radio radio-primary mt-1"><span><b>Fictional Veyra Credits</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">VC 2.45M / 3.8M / 6.2M per cabin (1–2 guests share the price). Stays clearly fictional.</span></span></label>
-      <label class="opt"><input type="radio" name="currency" value="USD" class="radio radio-primary mt-1"><span><b>Real USD</b><br><span class="opacity-70 text-sm">Reads more grounded to wealthy buyers; invites "is this real?" questions.</span></span></label>
-    </div>
-
-    <div class="q space-y-2">
-      <h3 class="font-semibold">Q4 · Earth look (centrepiece)</h3>
+      <h3 class="font-semibold">Q4 · What is the "centrepiece", and which look? </h3>
+      <p class="opacity-80 text-sm">The brief requires <b>one interactive centrepiece</b>: something the visitor can play with, at a level that makes them stop scrolling. Ours is a <b>3D Earth you can drag and rotate</b>, with the station's orbit drawn around it, four "viewpoint" buttons (e.g. sunrise limb, night cities, the Pacific, the Himalaya) that glide the camera there, and a 7-day scrubber showing which places you pass over. It lives in the "Station / Views" section and loads lazily (no cost to the first screen). The mock-up is in section 2 below. <b>The only question:</b> what the Earth looks like.</p>
       <label class="opt"><input type="radio" name="earth" value="NASA" class="radio radio-primary mt-1"><span><b>NASA Blue/Black Marble</b> <span class="badge badge-primary rec">recommended</span><br><span class="opacity-70 text-sm">Photoreal, public domain, ~700 KB WebP, lazy-loaded, static AVIF fallback.</span></span></label>
       <label class="opt"><input type="radio" name="earth" value="dot-globe" class="radio radio-primary mt-1"><span><b>Stylised dot globe</b><br><span class="opacity-70 text-sm">~40 KB, but closer to the Stripe/GitHub globe cliché.</span></span></label>
     </div>
@@ -94,15 +93,164 @@
     </div>
 
     <div class="flex items-center gap-4">
-      <button type="submit" class="btn btn-primary">Queue all 7 answers</button>
+      <button type="submit" class="btn btn-primary">Queue answers</button>
       <span id="st" role="status" aria-live="polite" class="text-sm opacity-80"></span>
     </div>
   </form>
 </section>
 
-<!-- 2. DECISIONS -->
+<!-- 2. DESIGN PREVIEW -->
+<style>
+  .v { --void:#050608; --deep:#0A0C10; --hull:#12151B; --hull2:#1A1E26; --line:rgb(236 230 218/.10); --line2:rgb(236 230 218/.22); --bone:#ECE6DA; --mist:#A49E92; --dust:#6F6A62; --term:#E8A65E; --atmos:#8FB3DE; --danger:#E07A62; --ok:#9CC2A0;
+        background:var(--void); color:var(--bone); font-family:'Geist',ui-sans-serif,system-ui,sans-serif; border:1px solid var(--line); border-radius:6px; overflow:hidden; position:relative; }
+  .v .serif { font-family:'Newsreader',Georgia,serif; font-weight:300; letter-spacing:-.02em; }
+  .v .mono { font-family:'Geist Mono',ui-monospace,monospace; text-transform:uppercase; letter-spacing:.08em; font-size:11px; color:var(--mist); }
+  .v em { font-style:italic; color:var(--term); }
+  .v .pill { display:inline-block; background:var(--term); color:#1a1006; border-radius:999px; padding:.7rem 1.3rem; font-size:.9rem; font-weight:500; }
+  .v .ghost { display:inline-block; color:var(--bone); padding:.7rem 1.1rem; font-size:.9rem; opacity:.8; }
+  .stars { position:absolute; inset:0; background-image:
+     radial-gradient(1px 1px at 12% 22%, #fff9 50%, transparent 51%), radial-gradient(1px 1px at 33% 12%, #fff7 50%, transparent 51%),
+     radial-gradient(1.3px 1.3px at 58% 28%, #fff8 50%, transparent 51%), radial-gradient(1px 1px at 78% 15%, #fff6 50%, transparent 51%),
+     radial-gradient(1px 1px at 90% 38%, #fff7 50%, transparent 51%), radial-gradient(1px 1px at 22% 46%, #fff5 50%, transparent 51%),
+     radial-gradient(1px 1px at 68% 48%, #fff6 50%, transparent 51%), radial-gradient(1.2px 1.2px at 45% 8%, #fff8 50%, transparent 51%); }
+  .limb { position:absolute; left:-30%; right:-30%; bottom:-120%; height:150%; border-radius:50%;
+          background: radial-gradient(ellipse at 50% 0%, #0c1626 0%, #060a12 40%, #050608 70%);
+          box-shadow: 0 -2px 0 0 rgb(143 179 222/.55), 0 -14px 60px 0 rgb(143 179 222/.18), inset 0 6px 40px rgb(143 179 222/.12); }
+  .terminator { position:absolute; left:6%; width:46%; height:3px; bottom:calc(-120% + 150% - 1px); background:linear-gradient(90deg,transparent,var(--term) 60%,transparent); filter:blur(.4px); }
+  .bloom { position:absolute; left:8%; bottom:12%; width:340px; height:110px; background:radial-gradient(ellipse, rgb(232 166 94/.35), transparent 70%); filter:blur(18px); }
+  .cap { font-family:'Geist Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--dust); margin:.5rem 0 1.5rem; }
+  .card-v { background:var(--hull); border:1px solid var(--line); }
+  .win { aspect-ratio:4/5; position:relative; background:linear-gradient(160deg,#1a1e26,#0A0C10); overflow:hidden; }
+  .win::after { content:""; position:absolute; left:18%; right:18%; top:16%; height:46%; border-radius:48%; border:1px solid var(--line2); background:radial-gradient(circle at 70% 85%, #1c3556 0%, #0b1424 55%, #050608 100%); box-shadow:inset 0 -18px 30px rgb(143 179 222/.2); }
+  .field { background:var(--hull); border:1px solid var(--line); border-radius:2px; padding:.7rem .8rem; color:var(--bone); font-size:.9rem; width:100%; }
+  .field.err { border-color:var(--danger); }
+  .globe { position:relative; width:260px; aspect-ratio:1; border-radius:50%; background: radial-gradient(circle at 30% 28%, #29507f 0%, #123055 38%, #08162b 70%, #040a14 100%); box-shadow: 0 0 0 1px rgb(143 179 222/.35), 0 0 60px rgb(143 179 222/.28), inset -40px -20px 60px #000c; }
+  .globe::before { content:""; position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 78% 70%, rgb(232 166 94/.0) 0 30%, #000a 70%); }
+  .chip { font-family:'Geist Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; border:1px solid var(--line2); border-radius:999px; padding:.4rem .8rem; color:var(--bone); }
+  .chip.on { border-color:var(--term); color:var(--term); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,200..600;1,6..72,200..600&display=swap">
+
+<section class="space-y-6">
+  <h2 class="text-2xl font-semibold">2 · Design preview <span class="badge badge-ghost align-middle">tokens straight from the plan</span></h2>
+  <p class="opacity-70 max-w-3xl">Concept <b>"Quiet altitude"</b>: an observation deck, not a rocket ad. Near-black, one warm line of light (the sunrise along Earth's edge, at most ~5% of any screen), editorial serif, instrument-style mono telemetry. Nothing bounces; everything drifts and settles. These are static mock-ups; the real thing animates. Final cabin and journey images will be art-directed raster (see Q6); here they are code stand-ins.</p>
+
+  <!-- palette + type -->
+  <div class="v p-6 grid md:grid-cols-2 gap-8">
+    <div>
+      <p class="mono">Palette</p>
+      <div class="grid grid-cols-4 gap-2 mt-3 text-[11px]" style="font-family:'Geist Mono',monospace">
+        <div><div style="background:#050608;border:1px solid var(--line);height:48px"></div>void</div>
+        <div><div style="background:#12151B;height:48px"></div>hull</div>
+        <div><div style="background:#ECE6DA;height:48px"></div>bone</div>
+        <div><div style="background:#A49E92;height:48px"></div>mist</div>
+        <div><div style="background:#E8A65E;height:48px"></div>terminator</div>
+        <div><div style="background:#8FB3DE;height:48px"></div>atmos (Earth glow only)</div>
+        <div><div style="background:#E07A62;height:48px"></div>danger</div>
+        <div><div style="background:#9CC2A0;height:48px"></div>ok</div>
+      </div>
+    </div>
+    <div>
+      <p class="mono">Type: Newsreader (display) · Geist (UI) · Geist Mono (telemetry)</p>
+      <p class="serif mt-3" style="font-size:2.6rem;line-height:1">Seven days <em>above</em> everything.</p>
+      <p class="mt-3" style="color:var(--mist);max-width:42ch">A private station, 408 km up. Sixteen sunrises a day.</p>
+      <p class="mono mt-3">ALT 408 KM · VEL 7.66 KM/S · ORBIT 92 MIN</p>
+    </div>
+  </div>
+
+  <!-- hero -->
+  <p class="cap">Hero: first 3 seconds (limb rises, sunrise spreads left to right, text reveals in masks)</p>
+  <div class="v" style="height:440px">
+    <div class="stars"></div><div class="limb"></div><div class="terminator"></div><div class="bloom"></div>
+    <div class="mono" style="position:absolute;left:24px;top:20px;letter-spacing:.3em;color:var(--bone)">VEYRA ORBITAL</div>
+    <div style="position:absolute;right:24px;top:14px"><span class="pill" style="padding:.5rem 1rem;font-size:.8rem">Reserve a seat</span></div>
+    <div style="position:absolute;left:0;right:0;top:92px;text-align:center;padding:0 24px">
+      <h3 class="serif" style="font-size:clamp(2.6rem,7vw,5.2rem);line-height:.95">Seven days<br><em>above</em> everything.</h3>
+      <p style="color:var(--mist);margin:18px auto 22px;max-width:44ch">A private station, 408 km up. Sixteen sunrises a day.</p>
+      <span class="pill">Reserve a seat</span><span class="ghost">See the journey ↓</span>
+      <p class="mono" style="margin-top:20px">First flights · March 2031</p>
+    </div>
+  </div>
+
+  <!-- journey -->
+  <p class="cap">Scroll story: pinned stage, chapter 02 of 04 "Orbit" (HUD interpolates with scroll)</p>
+  <div class="v" style="height:360px">
+    <div class="stars"></div>
+    <div class="limb" style="bottom:-128%;height:150%"></div>
+    <div class="terminator" style="left:30%;width:55%;bottom:calc(-128% + 150% - 1px)"></div>
+    <div style="position:absolute;left:28px;top:36px;max-width:340px">
+      <p class="mono">Chapter 02 / 04</p>
+      <h3 class="serif" style="font-size:3.4rem;line-height:1;margin-top:6px">Orbit.</h3>
+      <p style="color:var(--mist);margin-top:8px">Sixteen sunrises a day. You will stop counting by Tuesday.</p>
+    </div>
+    <div class="mono" style="position:absolute;left:28px;bottom:22px;line-height:1.8">T+ 00:14:32<br>ALT 408 KM<br>VEL 7.66 KM/S</div>
+    <div style="position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:18px;align-items:center">
+      <span style="width:1px;height:16px;background:var(--line2)"></span><span style="width:7px;height:7px;border-radius:50%;background:var(--term)"></span><span style="width:1px;height:16px;background:var(--line2)"></span><span style="width:1px;height:16px;background:var(--line2)"></span>
+    </div>
+  </div>
+
+  <!-- cabins -->
+  <p class="cap">The station: three cabins (hover drifts the image 8 px up and scales to 1.03 over 1.2 s)</p>
+  <div class="v p-6 grid md:grid-cols-3 gap-4">
+    <div class="card-v"><div class="win"></div><div class="p-4"><p class="mono">9 m² · 60 cm porthole</p><h4 class="serif" style="font-size:1.6rem;margin:6px 0">Horizon Cabin</h4><p style="color:var(--mist);font-size:.9rem">Fall asleep over the Pacific.</p><p class="mono mt-3" style="color:var(--term)">From VC 2,450,000</p></div></div>
+    <div class="card-v"><div class="win" style="aspect-ratio:4/5.4"></div><div class="p-4"><p class="mono">16 m² · wall-height window</p><h4 class="serif" style="font-size:1.6rem;margin:6px 0">Meridian Suite</h4><p style="color:var(--mist);font-size:.9rem">Room for two, and for the view.</p><p class="mono mt-3" style="color:var(--term)">From VC 3,800,000</p></div></div>
+    <div class="card-v"><div class="win"></div><div class="p-4"><p class="mono">24 m² · 180° dome</p><h4 class="serif" style="font-size:1.6rem;margin:6px 0">Zenith Suite</h4><p style="color:var(--mist);font-size:.9rem">The whole planet, framed.</p><p class="mono mt-3" style="color:var(--term)">From VC 6,200,000</p></div></div>
+  </div>
+
+  <!-- centrepiece -->
+  <p class="cap">The interactive centrepiece: drag to rotate the Earth, chips glide the camera, orbit track in atmosphere blue</p>
+  <div class="v p-6 grid md:grid-cols-2 gap-6 items-center">
+    <div style="display:grid;place-items:center;position:relative;min-height:300px">
+      <div class="globe"></div>
+      <svg viewBox="0 0 320 320" style="position:absolute;width:320px;height:320px" aria-hidden="true"><ellipse cx="160" cy="160" rx="152" ry="58" transform="rotate(-24 160 160)" fill="none" stroke="#8FB3DE" stroke-opacity=".6" stroke-width="1" stroke-dasharray="3 5"/><circle cx="276" cy="106" r="4" fill="#E8A65E"/><circle cx="276" cy="106" r="9" fill="none" stroke="#E8A65E" stroke-opacity=".5"/></svg>
+    </div>
+    <div>
+      <p class="mono">Views · 03</p>
+      <h3 class="serif" style="font-size:2.4rem;line-height:1.02;margin:6px 0 12px">Turn the planet <em>yourself.</em></h3>
+      <p style="color:var(--mist);max-width:40ch">Drag to rotate. Pick a viewpoint and the camera glides there. Scrub seven days to see what passes beneath you.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><span class="chip on">Sunrise limb</span><span class="chip">Night cities</span><span class="chip">The Pacific</span><span class="chip">Himalaya</span></div>
+      <p class="mono" style="margin-top:16px">Day 3 / 7 · you pass over this coast 5 times</p>
+    </div>
+  </div>
+
+  <!-- tiers -->
+  <p class="cap">Mission tiers = cabin classes (no checkout)</p>
+  <div class="v p-6 grid md:grid-cols-3 gap-4">
+    <div class="card-v p-5"><p class="mono">Tier 01</p><h4 class="serif" style="font-size:1.8rem">Horizon</h4><p class="serif" style="font-size:2rem;margin:10px 0">VC 2.45M</p><p style="color:var(--mist);font-size:.9rem;line-height:1.7">7 nights · shared cupola hour<br>Orbital dinner · Earth-view cabin</p><span class="ghost" style="padding-left:0;color:var(--term)">Reserve →</span></div>
+    <div class="card-v p-5" style="border-color:var(--term)"><p class="mono" style="color:var(--term)">Tier 02 · Most chosen</p><h4 class="serif" style="font-size:1.8rem">Meridian</h4><p class="serif" style="font-size:2rem;margin:10px 0">VC 3.8M</p><p style="color:var(--mist);font-size:.9rem;line-height:1.7">Suite for two · private cupola hour<br>Daily sunrise briefing</p><span class="ghost" style="padding-left:0;color:var(--term)">Reserve →</span></div>
+    <div class="card-v p-5"><p class="mono">Tier 03</p><h4 class="serif" style="font-size:1.8rem">Zenith</h4><p class="serif" style="font-size:2rem;margin:10px 0">VC 6.2M</p><p style="color:var(--mist);font-size:.9rem;line-height:1.7">180° dome suite · dedicated host<br>Tethered EVA option</p><span class="ghost" style="padding-left:0;color:var(--term)">Reserve →</span></div>
+  </div>
+
+  <!-- form -->
+  <p class="cap">Reserve a seat: step 3 of 4 with inline validation (errors are warm coral, never pure red)</p>
+  <div class="v p-6 grid md:grid-cols-5 gap-6">
+    <div class="md:col-span-3 space-y-4">
+      <div class="mono" style="display:flex;gap:14px"><span>01 Date ✓</span><span>02 Cabin ✓</span><span style="color:var(--term)">03 Guests</span><span>04 Review</span></div>
+      <h4 class="serif" style="font-size:2rem">Who is flying?</h4>
+      <div class="grid grid-cols-2 gap-3">
+        <div><p class="mono" style="margin-bottom:4px">First name</p><div class="field">Ada</div></div>
+        <div><p class="mono" style="margin-bottom:4px">Last name</p><div class="field">Lindqvist</div></div>
+      </div>
+      <div><p class="mono" style="margin-bottom:4px">Email</p><div class="field err">ada@lindqvist</div><p style="color:var(--danger);font-size:.8rem;margin-top:4px">Enter a full address, like name@domain.com</p></div>
+      <div><p class="mono" style="margin-bottom:4px">Date of birth · 18–75 on launch day</p><div class="field">1988-04-09</div></div>
+      <span class="pill" style="opacity:.55">Continue</span>
+    </div>
+    <div class="md:col-span-2 card-v p-5 h-fit">
+      <p class="mono">Your mission</p>
+      <p class="serif" style="font-size:1.4rem;margin:6px 0">Meridian Suite</p>
+      <p style="color:var(--mist);font-size:.85rem">VO-31-03 · 14 Mar 2031 → 21 Mar 2031</p>
+      <hr style="border-color:var(--line);margin:14px 0">
+      <p class="mono" style="display:flex;justify-content:space-between"><span>Total</span><span style="color:var(--bone)">VC 3,800,000</span></p>
+      <p class="mono" style="margin-top:8px;color:var(--ok)">2 of 4 Meridian cabins left</p>
+    </div>
+  </div>
+
+  <p class="text-sm opacity-70">Motion language (not shown): no bounce, everything drifts and settles on one slow curve; reduced motion shows the final frames; hero runs on CSS keyframes so text paints before JS.</p>
+</section>
+
+<!-- 3. DECISIONS -->
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold">2 · Decisions already made</h2>
+  <h2 class="text-2xl font-semibold">3 · Decisions already made</h2>
   <div class="overflow-x-auto rounded-box border border-base-content/10">
   <table class="table">
     <thead><tr><th>Decision</th><th>Why</th><th>Rejected</th></tr></thead>
@@ -122,7 +270,7 @@
 
 <!-- 3. FLOW -->
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold">3 · Flow: reserve, retry and lost response</h2>
+  <h2 class="text-2xl font-semibold">4 · Flow: reserve, retry and lost response</h2>
   <svg viewBox="0 0 860 330" role="img" aria-label="Reservation flow" class="w-full rounded-box border border-base-content/10 bg-base-200 p-2">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9a227"/></marker></defs>
     <g font-family="ui-sans-serif,system-ui" font-size="13" fill="#eee">
@@ -152,7 +300,7 @@
 
 <!-- 4. RISK MAP -->
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold">4 · Risk map</h2>
+  <h2 class="text-2xl font-semibold">5 · Risk map</h2>
   <div class="overflow-x-auto rounded-box border border-base-content/10">
   <table class="table">
     <thead><tr><th>Area</th><th>Level</th><th>Reason</th></tr></thead>
@@ -170,7 +318,7 @@
 
 <!-- 5. DEBATE -->
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold">5 · What the debate changed</h2>
+  <h2 class="text-2xl font-semibold">6 · What the debate changed</h2>
   <p class="opacity-70 text-sm">9 agents on 3 axes (approach, contract, correctness), 10 admissible points, 0 dropped. Round 2 and the judge ran on <code>approach</code> only (defenders had already conceded the rest independently); one judge, not three. Record: <code>docs/reviews/2026-12-02-plan-debate.md</code>.</p>
   <div class="grid md:grid-cols-2 gap-3">
     <div class="card card-border"><div class="card-body p-4 text-sm"><b>Upheld and applied</b>
@@ -195,7 +343,8 @@
 
 <!-- 6. WORK -->
 <section class="space-y-4">
-  <h2 class="text-2xl font-semibold">6 · Work: 48 conventional commits, ~72 h</h2>
+  <h2 class="text-2xl font-semibold">7 · Work: small, separate commits (you asked), ~72 h</h2>
+  <p class="opacity-80 text-sm"><b>Commit rule (new):</b> one concern per commit, typically under ~150 changed lines, always building and passing; no "wip", no squash, linear history. The plan's 48 commit units get split further, so expect 70+ real commits. Each carries <code>AI-Assist</code> and <code>Skills</code> trailers.</p>
   <div class="overflow-x-auto rounded-box border border-base-content/10">
   <table class="table table-sm">
     <thead><tr><th>Group</th><th>Area</th><th>Est.</th><th>Order</th></tr></thead>
@@ -221,12 +370,38 @@
     </div></details>
 </section>
 
+<!-- BRIEF CHECKLIST -->
+<section class="space-y-4">
+  <h2 class="text-2xl font-semibold">7b · Brief requirements → where the plan covers them</h2>
+  <div class="overflow-x-auto rounded-box border border-base-content/10">
+  <table class="table table-sm">
+    <thead><tr><th>Requirement from the brief</th><th>Covered by</th></tr></thead>
+    <tbody>
+      <tr><td>Hero that impresses in 3 s</td><td>Hero storyboard (CSS-first reveal, limb + sunrise), prerendered text for LCP</td></tr>
+      <tr><td>Scroll story launch → orbit → station → return</td><td>Pinned journey, 4 chapters, pure <code>journeyState(p)</code></td></tr>
+      <tr><td>Station: cabins, views, experiences</td><td>3 cabin cards, Earth "views", experiences grid</td></tr>
+      <tr><td>One interactive centrepiece</td><td>Drag-rotate Earth + orbit + viewpoint chips (lazy, with static fallback)</td></tr>
+      <tr><td>3 tiers, FAQ, footer</td><td>Tiers = cabin classes in VC; 8 FAQ items; footer with live UTC clock (cut-first)</td></tr>
+      <tr><td>Multi-step Reserve flow with validation, loading/error/success</td><td>4 steps, shared zod schemas, error matrix 400/409/422/429, draft survives refresh</td></tr>
+      <tr><td>Own API: Node + PostgreSQL</td><td>Hono + Drizzle + Postgres in Docker; transaction with lock + idempotency + tests</td></tr>
+      <tr><td>React + TS + Tailwind; Framer Motion/GSAP/Three</td><td>Vite + React 19 + TS + Tailwind v4, GSAP + Lenis, Motion in /reserve, R3F Earth</td></tr>
+      <tr><td>Fully responsive 375–1920, fast on mobile</td><td>Fluid type/grid, mobile variants per section, budgets: landing ≈130 KB gz, Earth lazy ≤260 KB</td></tr>
+      <tr><td>Respects reduced motion</td><td>Frozen-frame path per section from the same code</td></tr>
+      <tr><td>Own design, no templates</td><td>Custom tokens and layout; only libraries + generated images</td></tr>
+      <tr><td><b>Deployed and public</b></td><td>Open: Q1 (Docker locally, public path to decide)</td></tr>
+      <tr><td>Public repo, real history, no squash</td><td>Small separate commits, linear history, worktrees merged fast-forward</td></tr>
+      <tr><td>AI_NOTES.md (usage, key prompts, mistakes, hand edits)</td><td>Trailers on commits + running mistake log written with each fix</td></tr>
+      <tr><td>3–5 min screen recording incl. "code I'm proud of"</td><td>Video script ready; the booking transaction + concurrency test</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <!-- 7. APPROVAL -->
 <section class="space-y-4 q">
-  <h2 class="text-2xl font-semibold">7 · Approval</h2>
-  <p class="opacity-80">Answering the choices is not approval. Approve only after Q1–Q7 are answered; or ask for changes by annotating anything above or sending a message.</p>
+  <h2 class="text-2xl font-semibold">8 · Approval</h2>
+  <p class="opacity-80">Answering the choices is not approval. Approve only after the open questions are answered; or ask for changes by annotating anything above or sending a message.</p>
   <form data-lavish-question="approval" onsubmit="event.preventDefault(); window.lavish.queuePrompt('approved — go build', {tag:'approval', text:'Approved: go', element:this, queueKey:'approval', data:{approved:true}}); document.getElementById('ap').textContent='Queued. Press Send to Agent.';">
-    <label class="flex items-start gap-3"><input type="checkbox" required class="checkbox checkbox-primary mt-1"><span>I have answered all seven choices and approve plan v2. Start building (Step 3, developers in parallel).</span></label>
+    <label class="flex items-start gap-3"><input type="checkbox" required class="checkbox checkbox-primary mt-1"><span>I have answered the open choices and approve plan v2 (with the Docker + virtual-coins changes and small separate commits). Start building (Step 3, developers in parallel).</span></label>
     <div class="flex items-center gap-4 mt-3"><button class="btn btn-primary" type="submit">Approve: go</button><span id="ap" role="status" aria-live="polite" class="text-sm opacity-80"></span></div>
   </form>
 </section>
