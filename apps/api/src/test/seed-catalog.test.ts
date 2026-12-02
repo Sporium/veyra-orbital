@@ -24,16 +24,32 @@ describe('seed', () => {
     }
   });
 
-  it('is idempotent and restores catalog prices on re-run', async () => {
+  it('start seed is insert-only: operator changes to total and price survive a re-run', async () => {
     await seedDatabase(pool);
-    await pool.query('update departure_cabins set price_minor = 1');
+    await pool.query('update departure_cabins set price_minor = 1, total = 0');
     await seedDatabase(pool);
     const counts = await pool.query(
       'select (select count(*) from departures)::int as d, (select count(*) from departure_cabins)::int as c',
     );
     expect(counts.rows[0]).toEqual({ d: DEPARTURES.length, c: DEPARTURES.length * 3 });
-    const bad = await pool.query('select 1 from departure_cabins where price_minor = 1');
-    expect(bad.rowCount).toBe(0);
+    const changed = await pool.query(
+      'select count(*)::int as n from departure_cabins where price_minor = 1 and total = 0',
+    );
+    expect(changed.rows[0].n).toBe(DEPARTURES.length * 3);
+  });
+
+  it('sync restores catalog totals and prices without duplicating rows', async () => {
+    await seedDatabase(pool);
+    await pool.query('update departure_cabins set price_minor = 1, total = 0');
+    await seedDatabase(pool, { sync: true });
+    const { rows } = await pool.query(
+      'select cabin, price_minor::int as price, total from departure_cabins',
+    );
+    expect(rows).toHaveLength(DEPARTURES.length * CABIN_CODES.length);
+    for (const row of rows) {
+      expect(row.price).toBe(CABINS[row.cabin as keyof typeof CABINS].pricePerCabinMinor);
+      expect(row.total).toBe(CABIN_INVENTORY[row.cabin as keyof typeof CABIN_INVENTORY]);
+    }
   });
 
   it('stores dates as plain strings from 2031 and 2032', async () => {
