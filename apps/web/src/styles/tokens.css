@@ -1,0 +1,104 @@
+/*
+ * Design tokens: one source of truth for CSS and Tailwind. `static` keeps every variable in the
+ * output even when no utility uses it, because hand-written CSS (boot, grain, cursor) reads them
+ * directly. lib/motion.ts mirrors the easing and duration values for GSAP; tokens.test.ts fails
+ * if the two drift apart.
+ */
+@theme static {
+  /* Colour (plan: Colour tokens + design-v3 §6) */
+  --color-void: #050608;
+  --color-deep: #0a0c10;
+  --color-hull: #12151b;
+  --color-hull-2: #1a1e26;
+  --color-line: rgb(236 230 218 / 0.1);
+  --color-line-strong: rgb(236 230 218 / 0.22);
+  --color-bone: #ece6da;
+  --color-mist: #a49e92;
+  --color-dust: #6f6a62;
+  --color-terminator: #e8a65e;
+  --color-terminator-deep: #b8743a;
+  --color-atmos: #8fb3de;
+  --color-danger: #e07a62;
+  --color-ok: #9cc2a0;
+  /* Highlight stop inside light phenomena only. Never a UI colour. */
+  --color-flare: #f6d9b0;
+
+  /* Families. The stacks (with metric-matched fallbacks) are generated in fallbacks.css. */
+  --font-display: var(--font-display-stack);
+  --font-serif: var(--font-serif-stack);
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
+
+  /* Fluid type scale: min at 375, max at 1920. design-v3 §2.2 adds poster, hero, band, mono-xs. */
+  --text-display-poster: clamp(4.5rem, min(25vw, calc(160vw / var(--chars, 7))), 30rem);
+  --text-display-poster--line-height: 0.82;
+  --text-display-poster--letter-spacing: -0.045em;
+  --text-display-hero: clamp(3.5rem, 0.6rem + 12.5vw, 15rem);
+  --text-display-hero--line-height: 0.86;
+  --text-display-hero--letter-spacing: -0.035em;
+  --text-display-xl: clamp(3.25rem, 1.6rem + 7vw, 10rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-l: clamp(2.5rem, 1.5rem + 4.4vw, 6.5rem);
+  --text-display-l--line-height: 0.98;
+  --text-display-l--letter-spacing: -0.025em;
+  --text-display-m: clamp(2rem, 1.4rem + 2.6vw, 4rem);
+  --text-display-m--line-height: 1.05;
+  --text-display-m--letter-spacing: -0.015em;
+  --text-display-band: clamp(3rem, 9vw, 11rem);
+  --text-display-band--line-height: 1;
+  --text-title: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.01em;
+  --text-body-l: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-body-l--line-height: 1.55;
+  --text-body-l--letter-spacing: -0.01em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-mono-s: 0.75rem;
+  --text-mono-s--line-height: 1.4;
+  --text-mono-s--letter-spacing: 0.08em;
+  --text-mono-xs: 0.6875rem;
+  --text-mono-xs--line-height: 1.4;
+  --text-mono-xs--letter-spacing: 0.08em;
+
+  /* Tracking for the tokens above that are used outside a text-* utility. */
+  --tracking-mono: 0.08em;
+  --tracking-wordmark: 0.3em;
+
+  /* Space: 4 px base. Tailwind's spacing multiplier is 4 px, so p-1 = 4, p-6 = 24, p-48 = 192. */
+  --spacing: 0.25rem;
+  --spacing-section: clamp(96px, 12vw, 192px);
+  --spacing-gutter: clamp(16px, 2vw, 32px);
+  --spacing-margin: clamp(20px, 5vw, 96px);
+  --container-content: 1440px;
+
+  /* Radii: instrument panels, not bubbles. Pills for CTAs only. */
+  --radius-input: 2px;
+  --radius-pill: 999px;
+
+  /* Motion language (plan + design-v3 §3). */
+  --ease-drift: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-orbit: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-ui: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-poster: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-aperture: cubic-bezier(0.83, 0, 0.17, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-ui: 220ms;
+  --dur-reveal: 700ms;
+  --dur-scene: 1200ms;
+  --dur-hero: 2400ms;
+}
+
+/* Layering contract for fixed UI: content < nav < grain < cursor. */
+:root {
+  --z-nav: 40;
+  --z-grain: 80;
+  --z-cursor: 90;
+  /* Set by the motion level system (see lib/motion-level.ts). */
+  color-scheme: dark;
+}
