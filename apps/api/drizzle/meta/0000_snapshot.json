@@ -39,12 +39,8 @@
           "name": "departure_cabins_departure_id_departures_id_fk",
           "tableFrom": "departure_cabins",
           "tableTo": "departures",
-          "columnsFrom": [
-            "departure_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["departure_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -52,10 +48,7 @@
       "compositePrimaryKeys": {
         "departure_cabins_departure_id_cabin_pk": {
           "name": "departure_cabins_departure_id_cabin_pk",
-          "columns": [
-            "departure_id",
-            "cabin"
-          ]
+          "columns": ["departure_id", "cabin"]
         }
       },
       "uniqueConstraints": {},
@@ -130,9 +123,7 @@
         "departures_code_unique": {
           "name": "departures_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
+          "columns": ["code"]
         }
       },
       "policies": {},
@@ -261,12 +252,8 @@
           "name": "reservations_departure_id_departures_id_fk",
           "tableFrom": "reservations",
           "tableTo": "departures",
-          "columnsFrom": [
-            "departure_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["departure_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -276,16 +263,12 @@
         "reservations_reference_unique": {
           "name": "reservations_reference_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "reference"
-          ]
+          "columns": ["reference"]
         },
         "reservations_idempotency_key_key": {
           "name": "reservations_idempotency_key_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "idempotency_key"
-          ]
+          "columns": ["idempotency_key"]
         }
       },
       "policies": {},

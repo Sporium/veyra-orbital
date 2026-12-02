@@ -38,13 +38,9 @@
         "departure_cabins_departure_id_departures_id_fk": {
           "name": "departure_cabins_departure_id_departures_id_fk",
           "tableFrom": "departure_cabins",
-          "columnsFrom": [
-            "departure_id"
-          ],
+          "columnsFrom": ["departure_id"],
           "tableTo": "departures",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -52,10 +48,7 @@
       "compositePrimaryKeys": {
         "departure_cabins_departure_id_cabin_pk": {
           "name": "departure_cabins_departure_id_cabin_pk",
-          "columns": [
-            "departure_id",
-            "cabin"
-          ]
+          "columns": ["departure_id", "cabin"]
         }
       },
       "uniqueConstraints": {},
@@ -129,9 +122,7 @@
       "uniqueConstraints": {
         "departures_code_unique": {
           "name": "departures_code_unique",
-          "columns": [
-            "code"
-          ],
+          "columns": ["code"],
           "nullsNotDistinct": false
         }
       },
@@ -260,13 +251,9 @@
         "reservations_departure_id_departures_id_fk": {
           "name": "reservations_departure_id_departures_id_fk",
           "tableFrom": "reservations",
-          "columnsFrom": [
-            "departure_id"
-          ],
+          "columnsFrom": ["departure_id"],
           "tableTo": "departures",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -275,16 +262,12 @@
       "uniqueConstraints": {
         "reservations_reference_unique": {
           "name": "reservations_reference_unique",
-          "columns": [
-            "reference"
-          ],
+          "columns": ["reference"],
           "nullsNotDistinct": false
         },
         "reservations_idempotency_key_key": {
           "name": "reservations_idempotency_key_key",
-          "columns": [
-            "idempotency_key"
-          ],
+          "columns": ["idempotency_key"],
           "nullsNotDistinct": false
         }
       },
