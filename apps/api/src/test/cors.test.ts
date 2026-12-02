@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { createApp } from '../app';
-import { silentLogger } from '../lib/logger';
-import { testEnv } from './helpers';
+import { afterAll, describe, expect, it } from 'vitest';
+import { createTestPool, testApp } from './helpers';
 
-const app = createApp({ env: testEnv(), logger: silentLogger });
+const pool = createTestPool(1);
+const app = testApp(pool);
+
+afterAll(() => pool.end());
 const origin = 'http://localhost:5173';
 
 describe('CORS', () => {

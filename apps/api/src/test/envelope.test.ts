@@ -1,10 +1,11 @@
 import { apiErrorSchema } from '@veyra/shared';
-import { describe, expect, it } from 'vitest';
-import { createApp } from '../app';
-import { silentLogger } from '../lib/logger';
-import { testEnv } from './helpers';
+import { afterAll, describe, expect, it } from 'vitest';
+import { createTestPool, testApp } from './helpers';
 
-const app = createApp({ env: testEnv(), logger: silentLogger });
+const pool = createTestPool(1);
+const app = testApp(pool);
+
+afterAll(() => pool.end());
 
 describe('response envelope', () => {
   it('returns a structured NOT_FOUND with a request id, no-store and security headers', async () => {

@@ -1,14 +1,18 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import type { Pool } from 'pg';
 import type { Env } from './env';
 import { jsonLogger, type Logger } from './lib/logger';
 import { onError, onNotFound } from './middleware/errors';
 import { requestId } from './middleware/request-id';
+import { availabilityRoutes } from './routes/availability';
+import { healthRoutes } from './routes/health';
 import type { AppEnv } from './types';
 
 export interface AppDeps {
   env: Env;
+  pool: Pool;
   logger?: Logger;
 }
 
@@ -48,6 +52,9 @@ export function createApp(deps: AppDeps) {
     await next();
     c.res.headers.set('Cache-Control', 'no-store');
   });
+
+  app.route('/health', healthRoutes(deps.pool, env));
+  app.route('/availability', availabilityRoutes(deps.pool));
 
   app.onError(onError);
   app.notFound(onNotFound);
