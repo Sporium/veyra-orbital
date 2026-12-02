@@ -1,0 +1,22 @@
+import { createBrowserRouter } from 'react-router';
+import type { RouteObject } from 'react-router';
+import { lazyWithRetry } from '../lib/lazy-with-retry';
+import { ROUTES } from '../content/site';
+import Landing from '../pages/Landing';
+import { Shell } from './Shell';
+
+// The reserve flow is its own chunk (Motion, RHF, TanStack Query, zod live behind it).
+const ReservePage = lazyWithRetry(() => import('../features/reserve/ReservePage'));
+
+export const routes: RouteObject[] = [
+  {
+    element: <Shell />,
+    children: [
+      { path: ROUTES.landing, element: <Landing /> },
+      { path: ROUTES.reserve, element: <ReservePage /> },
+      { path: '*', lazy: async () => ({ Component: (await import('../pages/NotFound')).default }) },
+    ],
+  },
+];
+
+export const createRouter = () => createBrowserRouter(routes);

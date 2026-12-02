@@ -1,10 +1,30 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 
-describe('app shell', () => {
-  it('renders a main landmark', () => {
+describe('app shell and routes', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="hero-static"><h1>Seven days above everything.</h1></div>';
+  });
+  afterEach(() => window.history.replaceState({}, '', '/'));
+
+  it('renders the skip link on the landing route and keeps the static hero visible', async () => {
+    window.history.replaceState({}, '', '/');
     render(<App />);
-    expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /skip to content/i })).toBeInTheDocument();
+    expect(document.getElementById('hero-static')).not.toHaveAttribute('hidden');
+  });
+
+  it('lazy-loads /reserve and hides the static hero there', async () => {
+    window.history.replaceState({}, '', '/reserve');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /reserve a seat/i })).toBeInTheDocument();
+    expect(document.getElementById('hero-static')).toHaveAttribute('hidden');
+  });
+
+  it('shows a 404 page for unknown paths', async () => {
+    window.history.replaceState({}, '', '/nowhere');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /nothing out here/i })).toBeInTheDocument();
   });
 });

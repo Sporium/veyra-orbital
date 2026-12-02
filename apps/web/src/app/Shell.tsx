@@ -1,0 +1,34 @@
+import { Suspense, useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { ChromePortal } from '../components/layout/ChromePortal';
+import { SkipLink } from '../components/layout/SkipLink';
+import { useHeroStatic } from '../lib/hero-static';
+import { scrollToTarget } from '../lib/scroll';
+import { RouteErrorBoundary } from './RouteErrorBoundary';
+
+/**
+ * Layout route. Page content renders into <main id="main"> (static, in index.html) through #root;
+ * chrome (skip link, later nav and footer) renders into the slots around it.
+ */
+export function Shell() {
+  const { pathname, hash } = useLocation();
+  useHeroStatic();
+
+  // New page, new scroll position (unless the URL points at an anchor).
+  useEffect(() => {
+    if (!hash) scrollToTarget(0, { immediate: true });
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <ChromePortal slot="top">
+        <SkipLink />
+      </ChromePortal>
+      <RouteErrorBoundary>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
+      </RouteErrorBoundary>
+    </>
+  );
+}
