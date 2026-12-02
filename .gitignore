@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# env
+.env
+.env.*
+!.env.example
+
+# local worktrees for parallel agents
+.worktrees/
+
+# full-res art masters
+apps/web/art-src/masters/
+
+# tooling
+.turbo/
+playwright-report/
+test-results/
+*.log
