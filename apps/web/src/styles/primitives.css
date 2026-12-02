@@ -1,0 +1,12 @@
+/* Hand-written CSS for the ui primitives (things Tailwind utilities cannot express cleanly). */
+
+/* Grid placement: one custom property per breakpoint, set inline by <Col>. */
+.col {
+  grid-column: var(--col-m, 1 / -1);
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .col {
+    grid-column: var(--col-d, 1 / -1);
+  }
+}
