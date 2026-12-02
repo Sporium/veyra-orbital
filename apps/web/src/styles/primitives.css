@@ -10,3 +10,21 @@
     grid-column: var(--col-d, 1 / -1);
   }
 }
+
+/* SectionLabel: the hairline draws from the centre once the label is in view. */
+.section-label__rule {
+  transform: scaleX(0);
+  transform-origin: 50% 50%;
+  transition: transform 900ms var(--ease-poster);
+}
+.section-label[data-in] .section-label__rule {
+  transform: scaleX(1);
+}
+:root[data-motion='reduced'] .section-label__rule {
+  transform: none;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) linear;
+}
+:root[data-motion='reduced'] .section-label[data-in] .section-label__rule {
+  opacity: 1;
+}
