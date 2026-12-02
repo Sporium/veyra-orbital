@@ -1,22 +1,29 @@
 import { gsap } from 'gsap';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFrameWatchdog } from './watchdog';
 import { ticker } from './ticker';
 
-describe('ticker hub', () => {
-  it('runs subscribers by priority on one gsap.ticker callback and detaches when empty', () => {
+describe('ticker hub (own rAF before GSAP loads)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('runs subscribers by priority on one loop and stops the loop when empty', () => {
     const order: string[] = [];
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame');
     const offB = ticker.add(() => order.push('b'), 5);
     const offA = ticker.add(() => order.push('a'), -1);
-    gsap.ticker.tick();
-    expect(order).toEqual(['a', 'b']);
-    expect(ticker.size).toBe(2);
+    expect(raf).toHaveBeenCalledTimes(1); // one loop for two subscribers
+    vi.advanceTimersByTime(40);
+    expect(order.slice(0, 2)).toEqual(['a', 'b']);
     offA();
     offB();
     expect(ticker.size).toBe(0);
-    order.length = 0;
-    gsap.ticker.tick();
-    expect(order).toEqual([]);
+    const n = order.length;
+    vi.advanceTimersByTime(100);
+    expect(order.length).toBe(n);
   });
 
   it('lets a subscriber unsubscribe itself mid-frame', () => {
@@ -25,9 +32,22 @@ describe('ticker hub', () => {
       calls++;
       off();
     });
-    gsap.ticker.tick();
-    gsap.ticker.tick();
+    vi.advanceTimersByTime(100);
     expect(calls).toBe(1);
+  });
+});
+
+describe('ticker hub (adopted by gsap.ticker)', () => {
+  it('moves onto gsap.ticker without a second loop and detaches when empty', () => {
+    const calls: number[] = [];
+    const off = ticker.add(() => calls.push(1));
+    ticker.adoptGsap(gsap.ticker);
+    gsap.ticker.tick();
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+    off();
+    const n = calls.length;
+    gsap.ticker.tick();
+    expect(calls.length).toBe(n);
   });
 });
 

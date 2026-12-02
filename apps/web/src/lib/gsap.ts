@@ -7,6 +7,7 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ticker } from './fx/ticker';
 import { getMotionLevel, subscribeMotionLevel, type MotionLevel } from './motion-level';
 
 let registered = false;
@@ -14,6 +15,8 @@ export function registerGsap() {
   if (registered) return;
   registered = true;
   gsap.registerPlugin(ScrollTrigger);
+  // From now on the shared frame loop is gsap.ticker (ScrollTrigger runs on it too).
+  ticker.adoptGsap(gsap.ticker);
   // iOS URL-bar resizes must not refresh every trigger.
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
