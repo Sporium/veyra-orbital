@@ -1,0 +1,446 @@
+/*
+ * Instrument boot (design-v3 §3). Inlined into index.html by build/prerender-hero.tsx, so the
+ * first paint needs no JS and no extra request. Everything here is CSS: transforms, opacity,
+ * clip-path and @property integer counters.
+ *
+ * Rule that makes reduced motion trivial: the BASE style of every element is its FINAL frame.
+ * Animations only declare a `from` state and use fill-mode `backwards`. The whole timeline is
+ * scaled by --k: 1 normally, 0.3 on repeat visits (700 ms), 0 for reduced motion (final frame).
+ *
+ * Timeline (ms at --k: 1)
+ *     0-120  void, nothing moves
+ *   120-620  horizon hairline draws from the centre
+ *   150-1100 h1 line masks (lines at 150 / 230 / 310)
+ *   300-1500 corner readouts fade in, counters run
+ *   400-1500 aperture: hairline opens into the limb
+ *   900-1900 sunrise sweeps along the limb
+ *  1100-2400 flood: rises to the peak at 1500, settles to rest by 2400
+ *  1200-2000 tag, subline, CTAs fade up
+ *  2600      readouts dim (the GSAP hand-off to the ruler replaces this)
+ */
+@property --alt {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --velw {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --velf {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+
+html {
+  --k: 1;
+  --fade: 0ms;
+  --flood-peak: 0.38;
+  --flood-rest: 0.1;
+  --dim-to: 0.5;
+}
+html[data-intro='short'] {
+  --k: 0.3;
+}
+html[data-motion='calm'] {
+  --flood-peak: 0.12;
+  --flood-rest: 0.06;
+}
+html[data-motion='reduced'] {
+  --k: 0;
+  --fade: 300ms;
+  --flood-rest: 0;
+  --dim-to: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) {
+    --k: 0;
+    --fade: 300ms;
+    --flood-rest: 0;
+    --dim-to: 1;
+  }
+}
+/* Direct loads of /reserve and other routes never show the hero. */
+html[data-route='app'] #hero-static {
+  display: none;
+}
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--color-void);
+  color: var(--color-bone);
+  animation: stage-fade var(--fade) linear backwards;
+}
+@keyframes stage-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.hero__sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 55% at 50% 100%, rgb(22 30 44 / 0.55), transparent 70%);
+}
+.hero__stars {
+  position: absolute;
+  inset: 0 0 38%;
+  opacity: 0.4;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #ece6da, transparent),
+    radial-gradient(1px 1px at 27% 61%, #ece6da, transparent),
+    radial-gradient(1.2px 1.2px at 41% 29%, #ece6da, transparent),
+    radial-gradient(1px 1px at 58% 12%, #ece6da, transparent),
+    radial-gradient(1px 1px at 66% 48%, #ece6da, transparent),
+    radial-gradient(1.4px 1.4px at 79% 22%, #ece6da, transparent),
+    radial-gradient(1px 1px at 88% 66%, #ece6da, transparent),
+    radial-gradient(1px 1px at 93% 9%, #ece6da, transparent),
+    radial-gradient(1px 1px at 7% 79%, #ece6da, transparent),
+    radial-gradient(1px 1px at 49% 84%, #ece6da, transparent);
+  background-size: 640px 520px;
+  animation: stars-in calc(600ms * var(--k)) var(--ease-drift) backwards;
+}
+@keyframes stars-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The horizon hairline: the first visible event. */
+.hero__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 1px;
+  background: var(--color-terminator);
+  opacity: 0.35;
+  transform-origin: 50% 50%;
+  animation:
+    hairline-in calc(500ms * var(--k)) var(--ease-poster) calc(120ms * var(--k)) backwards,
+    hairline-dim calc(900ms * var(--k)) linear calc(600ms * var(--k)) backwards;
+}
+@keyframes hairline-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hairline-dim {
+  from {
+    opacity: 1;
+  }
+}
+
+/* The limb: opens from the hairline (aperture), rim brightens, sunrise sweeps along it. */
+.hero__limb {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 62%;
+  bottom: 0;
+  clip-path: inset(-60vh -8px 0 -8px);
+  animation: aperture calc(1100ms * var(--k)) var(--ease-aperture) calc(400ms * var(--k)) backwards;
+}
+@keyframes aperture {
+  from {
+    clip-path: inset(50% 0 50% 0);
+    transform: translateY(12vh);
+  }
+}
+.hero__limb svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.limb-rim {
+  animation: rim-in calc(1100ms * var(--k)) var(--ease-aperture) calc(400ms * var(--k)) backwards;
+}
+@keyframes rim-in {
+  from {
+    opacity: 0.3;
+  }
+}
+.limb-rim path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke: var(--color-atmos);
+}
+.limb-rim__halo {
+  stroke-width: 8px;
+  opacity: 0.1;
+}
+.limb-rim__line {
+  stroke-width: 1.5px;
+  opacity: 0.85;
+}
+.limb-sun {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke: url(#limb-sun);
+  stroke-width: 2.5px;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  animation: sun-sweep calc(1000ms * var(--k)) var(--ease-orbit) calc(900ms * var(--k)) backwards;
+}
+@keyframes sun-sweep {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.hero__bloom {
+  position: absolute;
+  left: -12%;
+  top: -70%;
+  width: 78%;
+  height: 130%;
+  pointer-events: none;
+  opacity: 0.75;
+  background: radial-gradient(
+    closest-side,
+    rgb(246 217 176 / 0.26),
+    rgb(232 166 94 / 0.1) 48%,
+    transparent 76%
+  );
+  animation:
+    bloom-in calc(1000ms * var(--k)) var(--ease-orbit) calc(900ms * var(--k)) backwards,
+    bloom-breathe 8s ease-in-out calc(1900ms * var(--k)) infinite alternate;
+}
+@keyframes bloom-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12%);
+  }
+}
+@keyframes bloom-breathe {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* Flood: bold moment 1 of 4. Rises to the peak at 1500 ms, settles by 2400 ms. */
+.flood {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--flood-rest);
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 112%, rgb(246 217 176 / 0.8), transparent 70%),
+    radial-gradient(
+      ellipse 120% 80% at 50% 115%,
+      rgb(232 166 94 / 0.9),
+      rgb(184 116 58 / 0.45) 40%,
+      transparent 72%
+    );
+  animation: flood calc(1300ms * var(--k)) linear calc(1100ms * var(--k)) backwards;
+}
+@keyframes flood {
+  0% {
+    opacity: 0;
+    animation-timing-function: var(--ease-drift);
+  }
+  31% {
+    opacity: var(--flood-peak);
+    animation-timing-function: var(--ease-exit);
+  }
+  100% {
+    opacity: var(--flood-rest);
+  }
+}
+
+/* Corner readouts. Counters are registered integers rendered through counter(). */
+.ro {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  gap: 0.7em;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-xs);
+  font-weight: 450;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums slashed-zero;
+  animation:
+    ro-in calc(200ms * var(--k)) var(--ease-settle) calc(300ms * var(--k)) backwards,
+    ro-dim calc(400ms * var(--k)) linear calc(2600ms * var(--k)) forwards;
+}
+html[data-handoff] .ro {
+  animation: none;
+}
+@keyframes ro-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ro-dim {
+  to {
+    opacity: var(--dim-to);
+  }
+}
+.ro__label {
+  color: var(--color-dust);
+}
+.ro__val {
+  color: var(--color-bone);
+}
+.ro__unit {
+  color: var(--color-mist);
+}
+.ro--tl {
+  top: 88px;
+  left: var(--spacing-margin);
+}
+.ro--tr {
+  top: 88px;
+  right: var(--spacing-margin);
+}
+.ro--bl {
+  bottom: 28px;
+  left: var(--spacing-margin);
+}
+.ro--br {
+  bottom: 28px;
+  right: var(--spacing-margin);
+}
+.ro--desktop {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ro--desktop {
+    display: flex;
+  }
+}
+.ro__val--alt {
+  --alt: 408;
+  counter-reset: alt var(--alt);
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+  animation: alt-run calc(1200ms * var(--k)) var(--ease-settle) calc(300ms * var(--k)) backwards;
+}
+.ro__val--alt::after {
+  content: counter(alt);
+}
+@keyframes alt-run {
+  from {
+    --alt: 0;
+  }
+}
+.ro__val--vel {
+  --velw: 7;
+  --velf: 66;
+  counter-reset: velw var(--velw) velf var(--velf);
+  animation: vel-run calc(1200ms * var(--k)) var(--ease-settle) calc(300ms * var(--k)) backwards;
+}
+.ro__val--vel::after {
+  content: counter(velw) '.' counter(velf, decimal-leading-zero);
+}
+@keyframes vel-run {
+  from {
+    --velw: 0;
+    --velf: 0;
+  }
+}
+
+/* Copy */
+.hero__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: 100svh;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: calc(140px + env(safe-area-inset-top, 0px)) var(--spacing-margin)
+    calc(64px + env(safe-area-inset-bottom, 0px));
+}
+.hero__tag {
+  margin: 0 0 clamp(16px, 2vw, 28px);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  font-weight: 450;
+  letter-spacing: 0.08em;
+  color: var(--color-mist);
+  animation: fade-up calc(800ms * var(--k)) var(--ease-drift) calc(1200ms * var(--k)) backwards;
+}
+.hero__h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-display-hero);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  font-optical-sizing: auto;
+  text-wrap: nowrap;
+}
+.hl {
+  display: block;
+  overflow: clip;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+/* Middle line indented to column 4 of 12 (and column 2 of 4 on mobile): 25% both ways. */
+.hl--2 {
+  padding-left: 25%;
+}
+.hl__in {
+  display: block;
+  animation: rise calc(950ms * var(--k)) var(--ease-drift)
+    calc((150ms + var(--i, 0) * 80ms) * var(--k)) backwards;
+}
+.hero__h1 em {
+  font-style: italic;
+  font-weight: 300;
+}
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+.hero__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (min-width: 768px) {
+  .hero__bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+.hero__sub {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  color: var(--color-mist);
+  animation: fade-up calc(800ms * var(--k)) var(--ease-drift) calc(1300ms * var(--k)) backwards;
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  animation: fade-up calc(800ms * var(--k)) var(--ease-drift) calc(1450ms * var(--k)) backwards;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

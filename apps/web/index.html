@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-motion="full">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,10 +9,17 @@
       name="description"
       content="Veyra Orbital: a private station, 408 km up. Week-long stays from 2031."
     />
-    <title>Veyra Orbital</title>
+    <title>Veyra Orbital: seven days above everything</title>
+    <!--veyra:head-script-->
+    <!--veyra:boot-css-->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="top-root"></div>
+    <main id="main" tabindex="-1">
+      <!--veyra:hero-->
+      <div id="root"></div>
+    </main>
+    <div id="bottom-root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

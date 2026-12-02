@@ -39,7 +39,18 @@ export function adoptHeroStatic(navigate: (to: string) => void): () => void {
     }
   };
   root.addEventListener('click', onClick);
-  return () => root.removeEventListener('click', onClick);
+  // Once the boot has played, repeat visits in this session get the 700 ms version (head script).
+  const seen = window.setTimeout(() => {
+    try {
+      window.sessionStorage.setItem('veyraIntro', '1');
+    } catch {
+      /* storage unavailable: every visit plays the full boot */
+    }
+  }, 2600);
+  return () => {
+    window.clearTimeout(seen);
+    root.removeEventListener('click', onClick);
+  };
 }
 
 /** Mount once in the app shell. */
