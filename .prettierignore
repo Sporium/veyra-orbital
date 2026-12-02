@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+.worktrees
+apps/web/art-src/masters
+docs
