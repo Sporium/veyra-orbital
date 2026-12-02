@@ -117,3 +117,59 @@ describe('POST /api/reservations: booking', () => {
     ).toBe(201);
   });
 });
+
+describe('POST /api/reservations: idempotency', () => {
+  it('replays the stored reservation for the same key and body with 200', async () => {
+    const key = crypto.randomUUID();
+    const body = validBody({ departureId: dep });
+    const first = await postReservation(app, body, { key });
+    const second = await postReservation(app, body, { key });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(200);
+    expect(second.headers.get('Idempotent-Replayed')).toBe('true');
+    expect(await second.json()).toEqual(await first.json());
+    expect((await pool.query('select 1 from reservations')).rowCount).toBe(1);
+  });
+
+  it('treats whitespace, case and key order as the same body', async () => {
+    const key = crypto.randomUUID();
+    const body = validBody({ departureId: dep });
+    await postReservation(app, body, { key });
+    const reshaped = { ...body, lead: { ...body.lead, email: ' ADA@Lind.SE ', firstName: ' Ada' } };
+    expect((await postReservation(app, reshaped, { key })).status).toBe(200);
+  });
+
+  it('replays instead of CABIN_SOLD_OUT when the retry finds its own seat taken', async () => {
+    const key = crypto.randomUUID();
+    const body = bodyForGuests('last@x.se', { departureId: dep, cabin: 'zenith' });
+    expect((await postReservation(app, body, { key })).status).toBe(201);
+    expect((await postReservation(app, body, { key })).status).toBe(200);
+  });
+
+  it('answers 422 with the existing reservation summary when the key is reused with another body', async () => {
+    const key = crypto.randomUUID();
+    const first = await postReservation(app, validBody({ departureId: dep }), { key });
+    const { reservation } = reservationResponseSchema.parse(await first.json());
+    const res = await postReservation(
+      app,
+      validBody({ departureId: dep, cabin: 'zenith', guests: 1, companion: undefined }),
+      { key },
+    );
+    expect(res.status).toBe(422);
+    const text = await res.text();
+    const { error } = apiErrorSchema.parse(JSON.parse(text));
+    expect(error).toMatchObject({
+      code: 'IDEMPOTENCY_KEY_REUSED',
+      existing: {
+        reference: reservation.reference,
+        status: 'held',
+        departureCode: 'VO-31-03',
+        launchDate: '2031-03-14',
+        cabin: 'meridian',
+        guests: 2,
+      },
+    });
+    expect(text).not.toMatch(/ada|lind|1980|3800/i);
+    expect((await pool.query('select 1 from reservations')).rowCount).toBe(1);
+  });
+});
