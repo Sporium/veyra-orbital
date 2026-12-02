@@ -71,7 +71,7 @@ describe('createReservation', () => {
   const body = { departureId: 'd1', cabin: 'meridian', guests: 2 };
   const created = {
     reservation: {
-      id: 'x',
+      id: '3c9e1a2b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
       reference: 'VO-31-7K2Q9M',
       status: 'held',
       departure: { code: 'VO-31-03', launchDate: '2031-03-14', returnDate: '2031-03-21' },
