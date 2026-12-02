@@ -5,6 +5,18 @@ Timebox: 72 h (the brief's deadline). The plan keeps scope small enough to finis
 
 Context that shaped the choices: NexaPay's own stack (from the vacancy) is React, Vite, Tailwind, shadcn/Radix, Framer Motion, Three.js, TanStack Query, RHF + Zod, Node, Postgres, Drizzle, Railway, Cloudflare, Vitest/Playwright. They are a payments company, so idempotency, integer money and transactional correctness will be read with expert eyes. Where it costs nothing, the plan uses their tools so the 30-minute live-change call happens in a codebase they already know.
 
+## Recorded human answers (fixed decisions for all agents)
+
+- **Runtime and DB:** everything runs in Docker (`docker compose up`: web, api, postgres with a named volume, migrations on start). PostgreSQL is local in Docker for dev and tests.
+- **Public URL (Q1):** the same Docker images are deployed to a free host (Railway, Fly or Render) with a hosted Postgres (Neon) if the host needs one. Host is picked at the hour-12 checkpoint; it must not block building.
+- **Currency:** virtual coins, Veyra Credits (VC), VC 2.45M / 3.8M / 6.2M per cabin, integer minor units.
+- **Earth (Q4):** NASA Blue Marble / Black Marble public-domain textures.
+- **Repo (Q5):** public repo named `veyra-orbital`. Clock-start time: NOT yet given.
+- **Raster art (Q6): option C.** NASA public-domain photos plus a heavy shared grade. Cabins stay code (code-gradient window slice in a hairline room outline). No AI image generation, no `image` skill, no API key.
+- **Lost response (Q7): option A.** Key kept across edits; 422 returns the existing reservation reference, departure and cabin (no personal data); UI offers "Keep this reservation".
+- **Commits:** small and separate, one concern each, usually under ~150 changed lines, always building; no squash; expect 70+ commits.
+- **Approval:** not yet given.
+
 ## Changelog v2
 
 One line per change, with the debate point it answers.
