@@ -11,11 +11,11 @@ Context that shaped the choices: NexaPay's own stack (from the vacancy) is React
 - **Public URL (Q1):** the same Docker images are deployed to a free host (Railway, Fly or Render) with a hosted Postgres (Neon) if the host needs one. Host is picked at the hour-12 checkpoint; it must not block building.
 - **Currency:** virtual coins, Veyra Credits (VC), VC 2.45M / 3.8M / 6.2M per cabin, integer minor units.
 - **Earth (Q4):** NASA Blue Marble / Black Marble public-domain textures.
-- **Repo (Q5):** public repo named `veyra-orbital`. Clock-start time: NOT yet given.
+- **Repo (Q5):** public repo named `veyra-orbital`. Clock started: 2026-12-02 21:55 EET (user: "го зараз"; 72 h deadline from then).
 - **Raster art (Q6): option C.** NASA public-domain photos plus a heavy shared grade. Cabins stay code (code-gradient window slice in a hairline room outline). No AI image generation, no `image` skill, no API key.
 - **Lost response (Q7): option A.** Key kept across edits; 422 returns the existing reservation reference, departure and cabin (no personal data); UI offers "Keep this reservation".
 - **Commits:** small and separate, one concern each, usually under ~150 changed lines, always building; no squash; expect 70+ commits.
-- **Approval:** not yet given.
+- **Approval:** given by the user ("го зараз") at 2026-12-02 21:55 EET.
 
 ## Changelog v2
 
