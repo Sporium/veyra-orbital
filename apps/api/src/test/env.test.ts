@@ -26,4 +26,14 @@ describe('parseEnv', () => {
       /TRUSTED_PROXY_HOPS/,
     );
   });
+
+  it('requires CORS_ORIGINS in production', () => {
+    const base = { DATABASE_URL: 'x', NODE_ENV: 'production' };
+    expect(() => parseEnv(base)).toThrow(/CORS_ORIGINS: must list at least one allowed origin/);
+    expect(() => parseEnv({ ...base, CORS_ORIGINS: ' , ' })).toThrow(/CORS_ORIGINS/);
+    expect(parseEnv({ ...base, CORS_ORIGINS: 'https://veyra.example' }).CORS_ORIGINS).toEqual([
+      'https://veyra.example',
+    ]);
+    expect(parseEnv({ DATABASE_URL: 'x' }).CORS_ORIGINS).toEqual([]);
+  });
 });
