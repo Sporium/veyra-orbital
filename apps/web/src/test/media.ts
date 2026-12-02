@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 export function mockMatchMedia(matching: string[] = []) {
   const impl = (query: string) =>
     ({
-      matches: matching.some((m) => query.includes(m)),
+      matches: query === 'all' || matching.some((m) => query.includes(m)),
       media: query,
       onchange: null,
       addEventListener: () => {},
