@@ -190,8 +190,8 @@ export async function createReservation(
       if (isUniqueViolation(error)) {
         // Same key on another cabin row, so the lock did not serialise it (the key constraint, or
         // the email index when both are violated). Re-read on a fresh statement, outside the
-        // aborted transaction.
-        const winner = await findByKey(pool, idempotencyKey);
+        // aborted transaction, on this same connection so the request never holds two.
+        const winner = await findByKey(client, idempotencyKey);
         if (winner) return resolveExisting(winner, requestHash);
       }
       if (isUniqueViolation(error, 'reservations_active_email_per_departure')) {
