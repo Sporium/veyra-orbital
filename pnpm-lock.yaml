@@ -48,6 +48,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shared
 
+  apps/web:
+    dependencies:
+      '@veyra/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+
   packages/shared: {}
 
 packages:
