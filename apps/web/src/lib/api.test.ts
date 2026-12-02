@@ -13,7 +13,7 @@ const availability = {
   currency: 'VC',
   departures: [
     {
-      id: 'd1',
+      id: '8d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
       code: 'VO-31-03',
       launchDate: '2031-03-14',
       returnDate: '2031-03-21',
