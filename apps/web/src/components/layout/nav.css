@@ -152,11 +152,26 @@
   }
 }
 @media (max-width: 899px) {
-  /* On small screens the pill stays beside the menu button, compact. */
+  /* On small screens the pill stays beside an icon-only menu button, compact. */
   .nav__cta {
     display: inline-flex;
     min-height: 40px;
     padding-inline: 18px;
+  }
+  .nav__bar {
+    gap: 12px;
+  }
+  .nav__bar > .nav__mark {
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+  }
+  .nav__bar .nav__menu-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

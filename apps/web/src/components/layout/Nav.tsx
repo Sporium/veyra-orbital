@@ -121,7 +121,7 @@ export function Nav() {
             onClick={openMenu}
           >
             <span className="nav__menu-bars" aria-hidden="true" />
-            {NAV.menu}
+            <span className="nav__menu-text">{NAV.menu}</span>
           </button>
         </div>
       </div>
