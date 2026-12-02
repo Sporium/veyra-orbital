@@ -8,12 +8,16 @@ import { Shell } from './Shell';
 // The reserve flow is its own chunk (Motion, RHF, TanStack Query, zod live behind it).
 const ReservePage = lazyWithRetry(() => import('../features/reserve/ReservePage'));
 
+const Kit = lazyWithRetry(() => import('../pages/Kit'));
+
 export const routes: RouteObject[] = [
   {
     element: <Shell />,
     children: [
       { path: ROUTES.landing, element: <Landing /> },
       { path: ROUTES.reserve, element: <ReservePage /> },
+      // Living style guide: not linked from anywhere, noindex.
+      { path: '/_kit', element: <Kit /> },
       { path: '*', lazy: async () => ({ Component: (await import('../pages/NotFound')).default }) },
     ],
   },
