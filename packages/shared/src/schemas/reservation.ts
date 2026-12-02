@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ageOn, isIsoDate } from '../age';
 import { CABINS, CABIN_CODES } from '../catalog';
 import {
   countrySchema,
@@ -92,3 +93,51 @@ export const reservationBaseSchema = z.strictObject(reservationShape).superRefin
 
 export type ReservationInput = z.input<typeof reservationBaseSchema>;
 export type ReservationNormalised = z.output<typeof reservationBaseSchema>;
+
+export const MIN_AGE_ON_LAUNCH = 18;
+export const MAX_AGE_ON_LAUNCH = 75;
+
+interface Dated {
+  lead?: { dateOfBirth: string } | undefined;
+  companion?: { dateOfBirth: string } | undefined;
+}
+
+/** Age rule: every guest is 18 to 75 inclusive on launch day. Paths point at each date of birth. */
+export function addAgeIssues(launchDate: string, value: Dated, ctx: z.RefinementCtx): void {
+  const guests = [
+    ['lead', value.lead],
+    ['companion', value.companion],
+  ] as const;
+  for (const [who, guest] of guests) {
+    if (!guest || !isIsoDate(guest.dateOfBirth)) continue;
+    const age = ageOn(guest.dateOfBirth, launchDate);
+    if (age < MIN_AGE_ON_LAUNCH) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [who, 'dateOfBirth'],
+        message: `Guests must be ${MIN_AGE_ON_LAUNCH} or older on launch day.`,
+      });
+    } else if (age > MAX_AGE_ON_LAUNCH) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [who, 'dateOfBirth'],
+        message: `Guests must be ${MAX_AGE_ON_LAUNCH} or younger on launch day.`,
+      });
+    }
+  }
+}
+
+function assertLaunchDate(launchDate: string): void {
+  if (!isIsoDate(launchDate)) throw new RangeError('launchDate must be YYYY-MM-DD');
+}
+
+/**
+ * The full request schema for one departure. Web and API both build it from the departure's
+ * launch date, so the 18/75 rule is evaluated identically on both sides.
+ */
+export function makeReservationSchema({ launchDate }: { launchDate: string }) {
+  assertLaunchDate(launchDate);
+  return reservationBaseSchema.superRefine((value, ctx) => addAgeIssues(launchDate, value, ctx));
+}
+
+export type Reservation = z.output<ReturnType<typeof makeReservationSchema>>;

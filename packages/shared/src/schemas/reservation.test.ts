@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { reservationBaseSchema } from './reservation';
-import { validReservation } from './fixtures';
+import { makeReservationSchema, reservationBaseSchema } from './reservation';
+import { LAUNCH_DATE, validReservation } from './fixtures';
 
 function paths(input: unknown): string[] {
   const result = reservationBaseSchema.safeParse(input);
@@ -94,5 +94,62 @@ describe('reservationBaseSchema', () => {
       'lead.dateOfBirth',
     ]);
     expect(paths(validReservation({ notes: 'n'.repeat(501) }))).toEqual(['notes']);
+  });
+});
+
+describe('makeReservationSchema age rule', () => {
+  const schema = makeReservationSchema({ launchDate: LAUNCH_DATE });
+  const withDob = (dateOfBirth: string, who: 'lead' | 'companion' = 'lead') => {
+    const base = validReservation();
+    return who === 'lead'
+      ? { ...base, lead: { ...base.lead, dateOfBirth } }
+      : { ...base, companion: { ...base.companion!, dateOfBirth } };
+  };
+  const issuePaths = (input: unknown) => {
+    const result = schema.safeParse(input);
+    return result.success ? [] : result.error.issues.map((i) => i.path.join('.'));
+  };
+
+  it('accepts a guest who turns 18 on launch day', () => {
+    expect(issuePaths(withDob('2013-03-14'))).toEqual([]);
+  });
+
+  it('rejects a guest who turns 18 the day after launch', () => {
+    expect(issuePaths(withDob('2013-03-15'))).toEqual(['lead.dateOfBirth']);
+  });
+
+  it('accepts a guest who is 75 on launch day and rejects 76', () => {
+    expect(issuePaths(withDob('1956-03-14'))).toEqual([]);
+    expect(issuePaths(withDob('1955-03-14'))).toEqual(['lead.dateOfBirth']);
+    expect(issuePaths(withDob('1955-03-15'))).toEqual([]);
+  });
+
+  it('applies the rule to the companion with its own path', () => {
+    expect(issuePaths(withDob('2020-01-01', 'companion'))).toEqual(['companion.dateOfBirth']);
+  });
+
+  it('counts a Feb 29 birthday as Mar 1 in a non-leap launch year', () => {
+    const base = validReservation();
+    const input = { ...base, lead: { ...base.lead, dateOfBirth: '2012-02-29' } };
+    expect(makeReservationSchema({ launchDate: '2030-02-28' }).safeParse(input).success).toBe(
+      false,
+    );
+    expect(makeReservationSchema({ launchDate: '2030-03-01' }).safeParse(input).success).toBe(true);
+  });
+
+  it('reports a young age on the date of birth path with a readable message', () => {
+    const result = schema.safeParse(withDob('2020-01-01'));
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Guests must be 18 or older on launch day.');
+    }
+  });
+
+  it('still reports structural issues from the base schema', () => {
+    expect(issuePaths({ ...validReservation(), companion: undefined })).toEqual(['companion']);
+  });
+
+  it('refuses a malformed launch date', () => {
+    expect(() => makeReservationSchema({ launchDate: '14/03/2031' })).toThrow(RangeError);
   });
 });
