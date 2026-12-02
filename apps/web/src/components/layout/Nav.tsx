@@ -94,14 +94,19 @@ export function Nav() {
     >
       <div className="nav__bg" aria-hidden="true" />
       <div className="nav__bar">
-        <Link to={ROUTES.landing} className="nav__mark" aria-label={`${SITE.name}, home`}>
+        <Link
+          to={ROUTES.landing}
+          className="nav__mark"
+          data-scramble
+          aria-label={`${SITE.name}, home`}
+        >
           {SITE.wordmark}
         </Link>
         <nav aria-label="Primary" className="contents">
           <ul className="nav__links">
             {NAV.links.map((l) => (
               <li key={l.id}>
-                <a className="nav__link" {...link(l.id)}>
+                <a className="nav__link" data-scramble {...link(l.id)}>
                   {l.label}
                 </a>
               </li>

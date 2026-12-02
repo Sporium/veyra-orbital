@@ -14,7 +14,7 @@ describe('fx module gating', () => {
   it('runs cursor and magnetic only at full motion on a fine pointer', () => {
     const names = (level: 'full' | 'calm' | 'reduced', finePointer: boolean) =>
       selectModules({ level, finePointer }).map((m) => m.name);
-    expect(names('full', true)).toEqual(['cursor', 'magnetic']);
+    expect(names('full', true)).toEqual(['cursor', 'magnetic', 'scramble']);
     expect(names('full', false)).toEqual([]);
     expect(names('calm', true)).toEqual([]);
     expect(names('reduced', true)).toEqual([]);

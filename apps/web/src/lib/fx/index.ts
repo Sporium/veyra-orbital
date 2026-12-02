@@ -10,6 +10,7 @@
 import type { MotionLevel } from '../motion-level';
 import { mountCursor } from './cursor';
 import { mountMagnetic } from './magnetic';
+import { mountScramble } from './scramble';
 
 export interface FxContext {
   level: MotionLevel;
@@ -28,6 +29,7 @@ export interface FxModule {
 export const MODULES: readonly FxModule[] = [
   { name: 'cursor', levels: ['full'], desktopOnly: true, mount: mountCursor },
   { name: 'magnetic', levels: ['full'], desktopOnly: true, mount: mountMagnetic },
+  { name: 'scramble', levels: ['full'], desktopOnly: true, mount: mountScramble },
 ];
 
 /** Which modules run for this context. Pure, exported for tests. */
