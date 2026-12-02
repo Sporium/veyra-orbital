@@ -28,3 +28,28 @@
 :root[data-motion='reduced'] .section-label[data-in] .section-label__rule {
   opacity: 1;
 }
+
+/* TextReveal: masked line rise. The line clip has a little block padding so descenders survive. */
+.text-reveal__line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+.text-reveal__inner {
+  display: block;
+  transform: translateY(110%);
+  transition: transform var(--dur-reveal) var(--ease-drift)
+    calc(var(--delay, 0ms) + var(--i, 0) * var(--stagger, 70ms));
+}
+.text-reveal[data-in] .text-reveal__inner {
+  transform: none;
+}
+:root[data-motion='reduced'] .text-reveal__inner {
+  transform: none;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) linear;
+}
+:root[data-motion='reduced'] .text-reveal[data-in] .text-reveal__inner {
+  opacity: 1;
+}
