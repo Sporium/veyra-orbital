@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { createApp } from '../app';
+import { createApp, type AppDeps } from '../app';
 import { createPool } from '../db/client';
 import { parseEnv, type Env } from '../env';
 import { silentLogger } from '../lib/logger';
@@ -24,8 +24,25 @@ export async function resetDb(pool: Pool): Promise<void> {
   await pool.query('truncate reservations, departure_cabins, departures restart identity cascade');
 }
 
-export function testApp(pool: Pool, envOverrides: Record<string, string> = {}) {
-  return createApp({ env: testEnv(envOverrides), pool, logger: silentLogger });
+/** Limits are lifted by default so ordinary tests can post freely; rate-limit tests pass their own. */
+const UNLIMITED = {
+  availabilityPerMinute: 1_000_000,
+  reservationsPerMinute: 1_000_000,
+  reservationsPerHour: 1_000_000,
+};
+
+export function testApp(
+  pool: Pool,
+  envOverrides: Record<string, string> = {},
+  extra: Partial<AppDeps> = {},
+) {
+  return createApp({
+    env: testEnv(envOverrides),
+    pool,
+    logger: silentLogger,
+    limits: UNLIMITED,
+    ...extra,
+  });
 }
 
 export interface PostOptions {

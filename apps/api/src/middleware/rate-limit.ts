@@ -55,3 +55,16 @@ export function rateLimit(options: RateLimitOptions): MiddlewareHandler<AppEnv> 
     await next();
   };
 }
+
+export interface RateLimits {
+  availabilityPerMinute: number;
+  reservationsPerMinute: number;
+  reservationsPerHour: number;
+}
+
+/** GET /availability 60/min; POST /reservations 5/min and 20/h per client IP. */
+export const DEFAULT_RATE_LIMITS: RateLimits = {
+  availabilityPerMinute: 60,
+  reservationsPerMinute: 5,
+  reservationsPerHour: 20,
+};
