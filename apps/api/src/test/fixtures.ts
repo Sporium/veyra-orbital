@@ -1,4 +1,4 @@
-import { CABIN_CODES } from '@veyra/shared';
+import type { CABIN_CODES } from '@veyra/shared';
 
 export interface BodyOverrides {
   departureId?: string;
@@ -30,7 +30,6 @@ export function validBody(overrides: BodyOverrides = {}) {
 }
 
 export function bodyForGuests(email: string, overrides: BodyOverrides = {}) {
-  const base = validBody({ guests: 1, cabin: 'horizon', ...overrides });
-  const { companion: _companion, ...rest } = base;
-  return { ...rest, lead: { ...base.lead, email }, ...overrides };
+  const base = validBody({ guests: 1, cabin: 'horizon', companion: undefined });
+  return { ...base, lead: { ...base.lead, email }, ...overrides };
 }

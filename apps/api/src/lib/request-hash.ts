@@ -7,6 +7,8 @@ import { canonicalJson, type Reservation } from '@veyra/shared';
  * false IDEMPOTENCY_KEY_REUSED.
  */
 export function requestHash(data: Reservation): string {
-  const { website: _website, ...rest } = data;
-  return createHash('sha256').update(canonicalJson(rest)).digest('hex');
+  // canonicalJson drops undefined, so blanking the honeypot removes it from the hash input.
+  return createHash('sha256')
+    .update(canonicalJson({ ...data, website: undefined }))
+    .digest('hex');
 }
