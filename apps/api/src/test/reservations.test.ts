@@ -139,7 +139,7 @@ describe('POST /api/reservations: idempotency', () => {
     expect((await postReservation(app, reshaped, { key })).status).toBe(200);
   });
 
-  it('replays instead of CABIN_SOLD_OUT when the retry finds its own seat taken', async () => {
+  it('fast path: a sequential retry of the last seat replays instead of CABIN_SOLD_OUT', async () => {
     const key = crypto.randomUUID();
     const body = bodyForGuests('last@x.se', { departureId: dep, cabin: 'zenith' });
     expect((await postReservation(app, body, { key })).status).toBe(201);
