@@ -1,0 +1,231 @@
+{
+  "base": "/art",
+  "art": {
+    "sky-stars": {
+      "name": "sky-stars",
+      "widths": [640, 1280],
+      "width": 1280,
+      "height": 853,
+      "alt": "A dense field of stars as seen from orbit.",
+      "dominant": "#454a51",
+      "bytes": {
+        "640": {
+          "avif": 11687,
+          "webp": 75756
+        },
+        "1280": {
+          "avif": 55066,
+          "webp": 365704
+        }
+      }
+    },
+    "earth-limb": {
+      "name": "earth-limb",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 1123,
+      "alt": "The thin blue and amber line of Earth's atmosphere seen from orbit.",
+      "dominant": "#312f30",
+      "bytes": {
+        "640": {
+          "avif": 2140,
+          "webp": 2750
+        },
+        "1280": {
+          "avif": 5096,
+          "webp": 7134
+        },
+        "1920": {
+          "avif": 8640,
+          "webp": 13398
+        }
+      }
+    },
+    "sunrise-limb": {
+      "name": "sunrise-limb",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 896,
+      "alt": "The sun breaking over the horizon in an orbital sunrise.",
+      "dominant": "#403c39",
+      "bytes": {
+        "640": {
+          "avif": 3082,
+          "webp": 3278
+        },
+        "1280": {
+          "avif": 6586,
+          "webp": 8162
+        },
+        "1920": {
+          "avif": 11262,
+          "webp": 14932
+        }
+      }
+    },
+    "night-earth": {
+      "name": "night-earth",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 1201,
+      "alt": "City lights spread across the night side of Earth beneath a band of airglow.",
+      "dominant": "#232122",
+      "bytes": {
+        "640": {
+          "avif": 16748,
+          "webp": 23588
+        },
+        "1280": {
+          "avif": 60794,
+          "webp": 90848
+        },
+        "1920": {
+          "avif": 149330,
+          "webp": 260500
+        }
+      }
+    },
+    "aurora": {
+      "name": "aurora",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 845,
+      "alt": "A green aurora tracing the edge of Earth over snow-covered land at night.",
+      "dominant": "#4e5459",
+      "bytes": {
+        "640": {
+          "avif": 12272,
+          "webp": 17358
+        },
+        "1280": {
+          "avif": 45173,
+          "webp": 73286
+        },
+        "1920": {
+          "avif": 113312,
+          "webp": 233190
+        }
+      }
+    },
+    "ocean-clouds": {
+      "name": "ocean-clouds",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 1280,
+      "alt": "Daylight ocean and cloud banks around a volcanic island, seen from orbit.",
+      "dominant": "#717c81",
+      "bytes": {
+        "640": {
+          "avif": 21490,
+          "webp": 33166
+        },
+        "1280": {
+          "avif": 63471,
+          "webp": 90232
+        },
+        "1920": {
+          "avif": 113502,
+          "webp": 152174
+        }
+      }
+    },
+    "sunglint": {
+      "name": "sunglint",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 1275,
+      "alt": "Sunlight glinting off the ocean between broken clouds, seen from orbit.",
+      "dominant": "#676a69",
+      "bytes": {
+        "640": {
+          "avif": 22765,
+          "webp": 37234
+        },
+        "1280": {
+          "avif": 71213,
+          "webp": 108126
+        },
+        "1920": {
+          "avif": 130651,
+          "webp": 184530
+        }
+      }
+    },
+    "city-lights": {
+      "name": "city-lights",
+      "widths": [640, 1280, 1920],
+      "width": 1920,
+      "height": 1278,
+      "alt": "A city's street grid glowing amber on the night side of Earth.",
+      "dominant": "#232120",
+      "bytes": {
+        "640": {
+          "avif": 14670,
+          "webp": 19750
+        },
+        "1280": {
+          "avif": 40715,
+          "webp": 56576
+        },
+        "1920": {
+          "avif": 71635,
+          "webp": 95838
+        }
+      }
+    },
+    "window-porthole": {
+      "name": "window-porthole",
+      "widths": [480, 800],
+      "width": 800,
+      "height": 736,
+      "alt": "Earth's ocean and clouds through a round porthole.",
+      "dominant": "#848d91",
+      "bytes": {
+        "480": {
+          "avif": 13518,
+          "webp": 19384
+        },
+        "800": {
+          "avif": 28507,
+          "webp": 37558
+        }
+      }
+    },
+    "window-wall": {
+      "name": "window-wall",
+      "widths": [480, 800],
+      "width": 800,
+      "height": 1000,
+      "alt": "A sunrise over the horizon through a wall-height window.",
+      "dominant": "#47413a",
+      "bytes": {
+        "480": {
+          "avif": 3432,
+          "webp": 3760
+        },
+        "800": {
+          "avif": 6106,
+          "webp": 7462
+        }
+      }
+    },
+    "window-dome": {
+      "name": "window-dome",
+      "widths": [800, 1200],
+      "width": 1200,
+      "height": 797,
+      "alt": "Earth filling a glass dome, with sunlight on the ocean.",
+      "dominant": "#686b6a",
+      "bytes": {
+        "800": {
+          "avif": 33484,
+          "webp": 53876
+        },
+        "1200": {
+          "avif": 64180,
+          "webp": 97896
+        }
+      }
+    }
+  }
+}
