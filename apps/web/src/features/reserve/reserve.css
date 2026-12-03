@@ -1,0 +1,80 @@
+/* Reserve flow styles that Tailwind utilities cannot express. Loaded only with the /reserve chunk. */
+
+/* Focus glow: the border brightens and a 1px terminator underline draws from the left. */
+.rf-control {
+  position: relative;
+}
+.rf-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-terminator);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-ui) var(--ease-ui);
+  pointer-events: none;
+}
+.rf-control:focus-within .rf-underline {
+  transform: scaleX(1);
+}
+[data-invalid] .rf-underline {
+  background: var(--color-danger);
+  transform: scaleX(1);
+}
+[data-invalid] .rf-control:focus-within .rf-underline {
+  background: var(--color-terminator);
+}
+.rf-error {
+  animation: rf-fade 160ms var(--ease-ui) both;
+}
+@keyframes rf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Checkbox: native input stays (visually hidden but focusable), the box is drawn. */
+.rf-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.rf-box {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-input);
+  color: transparent;
+  transition:
+    border-color var(--dur-ui) var(--ease-ui),
+    background-color var(--dur-ui) var(--ease-ui),
+    color var(--dur-ui) var(--ease-ui);
+}
+.rf-check input:checked + .rf-box {
+  background: var(--color-terminator);
+  border-color: var(--color-terminator);
+  color: var(--color-void);
+}
+.rf-check input:focus-visible + .rf-box {
+  outline: 2px solid var(--color-terminator);
+  outline-offset: 2px;
+}
+.rf-check input[aria-invalid='true'] + .rf-box {
+  border-color: var(--color-danger);
+}
+
+/* Honeypot: off screen, never focusable (inert) and hidden from assistive tech. */
+.rf-honeypot {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
