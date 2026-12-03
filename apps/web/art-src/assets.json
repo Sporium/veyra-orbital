@@ -1,0 +1,84 @@
+{
+  "plates": [
+    {
+      "name": "earth-limb",
+      "master": "limb-iss071e439624.jpg",
+      "crop": [0.04, 0, 1, 1],
+      "widths": [640, 1280, 1920],
+      "alt": "The thin blue and amber line of Earth's atmosphere seen from orbit."
+    },
+    {
+      "name": "sunrise-limb",
+      "master": "sunrise-iss069e032117.jpg",
+      "crop": [0, 0.25, 1, 0.95],
+      "widths": [640, 1280, 1920],
+      "alt": "The sun breaking over the horizon in an orbital sunrise."
+    },
+    {
+      "name": "night-earth",
+      "master": "night-limb-iss065e214537.jpg",
+      "crop": [0, 0.25, 1, 0.667],
+      "widths": [640, 1280, 1920],
+      "alt": "City lights spread across the night side of Earth beneath a band of airglow."
+    },
+    {
+      "name": "aurora",
+      "master": "aurora-iss058e005282.jpg",
+      "crop": [0, 0.32, 1, 0.98],
+      "widths": [640, 1280, 1920],
+      "alt": "A green aurora tracing the edge of Earth over snow-covered land at night."
+    },
+    {
+      "name": "sky-stars",
+      "avifQuality": 26,
+      "webpQuality": 55,
+      "master": "stars-iss071e418742.jpg",
+      "crop": [0.22, 0.06, 0.66, 0.5],
+      "widths": [640, 1280],
+      "alt": "A dense field of stars as seen from orbit."
+    },
+    {
+      "name": "ocean-clouds",
+      "master": "ocean-clouds-iss068e025397.jpg",
+      "crop": [0, 0, 1, 1],
+      "widths": [640, 1280, 1920],
+      "alt": "Daylight ocean and cloud banks around a volcanic island, seen from orbit."
+    },
+    {
+      "name": "sunglint",
+      "master": "sunglint-iss031e035310.jpg",
+      "crop": [0, 0, 1, 1],
+      "widths": [640, 1280, 1920],
+      "alt": "Sunlight glinting off the ocean between broken clouds, seen from orbit."
+    },
+    {
+      "name": "city-lights",
+      "master": "city-lights-iss040e091208.jpg",
+      "crop": [0, 0, 1, 1],
+      "widths": [640, 1280, 1920],
+      "alt": "A city's street grid glowing amber on the night side of Earth."
+    },
+    {
+      "name": "window-porthole",
+      "master": "ocean-clouds-iss068e025397.jpg",
+      "crop": [0.2, 0.2, 0.62, 0.78],
+      "widths": [480, 800],
+      "alt": "Earth's ocean and clouds through a round porthole."
+    },
+    {
+      "name": "window-wall",
+      "master": "sunrise-iss069e032117.jpg",
+      "crop": [0.25, 0.08, 0.73, 0.98],
+      "widths": [480, 800],
+      "alt": "A sunrise over the horizon through a wall-height window."
+    },
+    {
+      "name": "window-dome",
+      "master": "sunglint-iss031e035310.jpg",
+      "crop": [0, 0, 1, 1],
+      "widths": [800, 1200],
+      "alt": "Earth filling a glass dome, with sunlight on the ocean."
+    }
+  ],
+  "budgetsKB": { "avif": { "1920": 150, "1280": 90, "800": 60, "640": 50, "480": 30 } }
+}

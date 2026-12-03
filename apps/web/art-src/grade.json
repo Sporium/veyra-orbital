@@ -1,0 +1,9 @@
+{
+  "blackPoint": "#0A0C10",
+  "shadowTint": { "color": "#12151B", "amount": 0.25 },
+  "highlightTint": { "color": "#ECE6DA", "amount": 0.08 },
+  "saturation": -0.35,
+  "warmSplit": { "color": "#E8A65E", "amount": 0.14 },
+  "contrast": 0.06,
+  "vignette": 0.22
+}

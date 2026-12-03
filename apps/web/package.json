@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "fonts:fallbacks": "node scripts/font-fallbacks.mjs"
+    "fonts:fallbacks": "node scripts/font-fallbacks.mjs",
+    "art": "node scripts/build-art.mjs && prettier --write src/content/art.generated.json",
+    "art:fetch": "bash scripts/fetch-art-masters.sh"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
