@@ -385,5 +385,5 @@
   display: none;
 }
 .j-plate:not([data-j-plate='0']) img {
-  opacity: 0;
+  opacity: 0.004;
 }

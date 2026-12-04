@@ -34,9 +34,11 @@ const op = (n: number) => String(Math.round(Math.min(1, Math.max(0, n)) * 1000) 
  * 2x display is one more full-viewport texture each.
  */
 const PLATE_BASE_OPACITY = 0.6;
+/** Invisible but still painted, so the browser decodes and uploads the photo before it is needed. */
+const PLATE_MIN_OPACITY = 0.004;
 function setPlateOpacity(pl: HTMLElement, t: number): void {
   const img = pl.querySelector('img');
-  if (img) img.style.opacity = op(t * PLATE_BASE_OPACITY);
+  if (img) img.style.opacity = op(Math.max(PLATE_MIN_OPACITY, t * PLATE_BASE_OPACITY));
 }
 
 /** Static plate state: plates up to the chapter are shown, later ones fully faded out. */

@@ -33,6 +33,14 @@ export function mountJourney(section: HTMLElement): () => void {
     const weight = false;
     const skewOn = level === 'full' && desktop;
 
+    // Decode and upload every plate photo up front. A trace of the live site showed a 30 ms image
+    // decode plus 24-31 ms GPU tasks exactly when a plate first became visible mid-scroll: the
+    // frame went black. Opacity 0 plates are never painted, so they were never decoded.
+    art.querySelectorAll<HTMLImageElement>('[data-j-plate] img').forEach((img) => {
+      img.loading = 'eager';
+      img.decode?.().catch(() => undefined);
+    });
+
     let size = { w: stage.clientWidth, h: stage.clientHeight, mobile };
     let target = 0;
     let shown = -1;
