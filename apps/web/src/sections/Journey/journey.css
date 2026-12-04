@@ -378,6 +378,9 @@
 .j-art[data-plates] .j-sky--day,
 .j-art[data-plates] .j-sky--night {
   opacity: 0 !important;
+  /* Never visible with photo plates; display:none also frees the GPU layer each one would hold
+     (a full-viewport texture, about 28 MB on a 2x display). */
+  display: none;
 }
 .j-plate:not([data-j-plate='0']) {
   opacity: 0;
