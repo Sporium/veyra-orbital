@@ -4,6 +4,8 @@ import { App } from './App';
 
 describe('app shell and routes', () => {
   beforeEach(() => {
+    // jsdom has no Web Animations; the fx flood teardown calls getAnimations().
+    Element.prototype.getAnimations ??= () => [];
     document.body.innerHTML = '<div id="hero-static"><h1>Seven days above everything.</h1></div>';
   });
   afterEach(() => window.history.replaceState({}, '', '/'));
