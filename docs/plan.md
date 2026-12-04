@@ -497,7 +497,7 @@ Each question comes with a recommendation first and the minimum answer needed.
 4. **Earth textures.** *Recommend NASA Blue Marble / Black Marble* (public domain, photoreal, about 700 KB WebP, lazy).
    - **Answer needed:** "NASA" or "stylised dot globe" (about 40 KB, but close to the Stripe/GitHub cliché).
 5. **Repo and clock.** *Recommend* a public repo `veyra-orbital` under your logged-in GitHub account, created at the first push.
-   - **Answer needed:** (a) the exact clock-start time you will tell the recruiter, since commit timestamps will show it, and (b) whether the repo name is OK.
+   - **Answer needed:** (a) the agreed start of the 72 h window, since commit timestamps will show it, and (b) whether the repo name is OK.
 6. **Raster art source (open tradeoff from the debate).** Claude cannot produce raster images itself. I checked: the installed `image` skill is a workflow around Gemini/Replicate/Ideogram APIs, and no API key for them is set in this environment. Every option feeds the same inventory, the same `PROMPTS.md`, the same `grade.json` and the same `build-art` script. Code placeholders ship first, so nothing blocks on art.
    - **(A) You generate the stills** in Midjourney, Flux or similar from the crew's prompts. Cost: about 1–2 h of your time between hours 10 and 30. Best look and full art direction. *Recommended.*
    - **(B) The crew generates them via the `image` skill.** Cost: you provide a Gemini or Replicate API key (a few dollars of usage). There is less hand-picking, so expect re-rolls, and the prompts have to be tightened.
