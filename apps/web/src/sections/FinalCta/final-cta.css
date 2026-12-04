@@ -1,0 +1,38 @@
+.final-cta__sun {
+  position: absolute;
+  inset: auto 0 0;
+  height: 70%;
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 115%,
+    rgb(232 166 94 / 0.9),
+    rgb(184 116 58 / 0.45) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate3d(0, 12%, 0);
+  transition:
+    opacity 1600ms var(--ease-drift),
+    transform 1600ms var(--ease-drift);
+  pointer-events: none;
+}
+.final-cta[data-in] .final-cta__sun {
+  opacity: 0.14;
+  transform: none;
+}
+.final-cta__limb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 150vw;
+  aspect-ratio: 1;
+  translate: -50% -88%;
+  border-radius: 50%;
+  border-bottom: 1px solid rgb(143 179 222 / 0.55);
+  box-shadow: 0 6px 60px -10px rgb(143 179 222 / 0.25);
+  pointer-events: none;
+}
+:root[data-motion='reduced'] .final-cta__sun {
+  transition: none;
+  opacity: 0.14;
+  transform: none;
+}
