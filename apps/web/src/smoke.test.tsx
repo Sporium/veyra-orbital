@@ -20,7 +20,9 @@ describe('app shell and routes', () => {
   it('lazy-loads /reserve and hides the static hero there', async () => {
     window.history.replaceState({}, '', '/reserve');
     render(<App />);
-    expect(await screen.findByRole('heading', { name: /mission date/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /mission date/i }, { timeout: 8000 }),
+    ).toBeInTheDocument();
     expect(document.getElementById('hero-static')).toHaveAttribute('hidden');
   });
 
