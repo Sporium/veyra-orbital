@@ -1,0 +1,69 @@
+.faq-item {
+  position: relative;
+  border-top: 1px solid var(--color-line);
+}
+.faq-item:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+.faq-item::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--color-terminator);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 320ms var(--ease-ui);
+}
+.faq-item[data-open]::before {
+  transform: scaleY(1);
+}
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-ui);
+}
+.faq-item[data-open] .faq-panel {
+  grid-template-rows: 1fr;
+}
+.faq-panel > div {
+  overflow: hidden;
+}
+.faq-panel p {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  transition:
+    opacity 320ms var(--ease-drift) 60ms,
+    transform 320ms var(--ease-drift) 60ms;
+}
+.faq-item[data-open] .faq-panel p {
+  opacity: 1;
+  transform: none;
+}
+.faq-plus {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.faq-plus::before,
+.faq-plus::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+}
+.faq-plus::after {
+  transition: transform 220ms var(--ease-ui);
+  transform: rotate(90deg);
+}
+.faq-item[data-open] .faq-plus::after {
+  transform: rotate(0deg);
+}
+:root[data-motion='reduced'] .faq-panel,
+:root[data-motion='reduced'] .faq-panel p,
+:root[data-motion='reduced'] .faq-plus::after,
+:root[data-motion='reduced'] .faq-item::before {
+  transition: none;
+}
