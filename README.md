@@ -112,27 +112,23 @@ API surface:
 
 ## Run it
 
-Requires Docker. The API and Postgres run in compose; migrations and the seed run when the API container starts.
+Requires Docker. Postgres, the API and the web (nginx) run in compose; migrations and the seed run when the API container starts.
 
 ```bash
 cp .env.example .env
-docker compose up -d --build        # postgres + api
+docker compose up -d --build        # postgres + api + web
 curl localhost:3001/api/health      # {"status":"ok","db":"ok",...}
+open http://localhost:5174          # the site (nginx); /reserve is the booking flow
 ```
 
-Note: in this repo the `web` service in `docker-compose.yml` is still commented out, so compose starts only `postgres` and `api`. Run the web in one of two ways:
+`VITE_API_URL` (default `http://localhost:3001`) is baked into the web image at build time, so change it and rebuild. The API allows the origins `http://localhost:5173` (dev server) and `http://localhost:5174` (compose web) by default (`CORS_ORIGINS`). `GIT_SHA` is passed to the API image and shows as `version` in `/api/health`.
+
+Dev server instead of the web container (Node 22, pnpm 10), http://localhost:5173, style guide at /_kit:
 
 ```bash
-# A. the production image (nginx, same image as for deploy), http://localhost:5173
-docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=http://localhost:3001 -t veyra-web .
-docker run --rm -p 5173:80 veyra-web
-
-# B. the dev server (Node 22, pnpm 10), http://localhost:5173, style guide at /_kit
 pnpm install
 pnpm --filter @veyra/web dev
 ```
-
-The API allows the origin `http://localhost:5173` by default (`CORS_ORIGINS`).
 
 Without Docker for the API: start `docker compose up -d postgres`, then `pnpm --filter @veyra/api dev` (reads `DATABASE_URL`).
 
@@ -150,7 +146,7 @@ From `.env.example`.
 | `NODE_ENV`                                                           | `development`                                 | api                                 | `production` enforces `CORS_ORIGINS`.                                                                               |
 | `GIT_SHA`                                                            | `dev`                                         | api                                 | Reported by `/api/health`.                                                                                          |
 | `PORT`                                                               | `3001`                                        | api                                 | API listen port.                                                                                                    |
-| `WEB_PORT`                                                           | `5173`                                        | compose (web service, when enabled) | Host port of the web container.                                                                                     |
+| `WEB_PORT`                                                           | `5174`                                        | compose (web service)               | Host port of the web container.                                                                                     |
 | `VITE_API_URL`                                                       | `http://localhost:3001`                       | web build                           | API origin baked into the web build (also drives the CSP `connect-src`).                                            |
 | `VITE_FX`                                                            | `on`                                          | web build                           | `off` drops the fx chunk (emergency calm site).                                                                     |
 
@@ -260,7 +256,6 @@ Cut for time (from the plan's cut-list and later decisions):
 Other:
 
 - Public URL is not deployed yet (see `docs/DEPLOY.md`); no live Lighthouse scores exist.
-- The docker `web` service is still commented out in `docker-compose.yml`; the web image builds and serves, but is started with `docker run`.
 - The generated security headers (CSP, `Referrer-Policy`, `Permissions-Policy`) were seen on `/` from the nginx image; they were not exercised in a browser against nginx, and the Cloudflare `_headers` variant has not been run on Cloudflare.
 - The rate limiter is in memory, per API instance. A shared store is the scale path.
 - Lighthouse accessibility scores predate the contrast fix and were not re-run.

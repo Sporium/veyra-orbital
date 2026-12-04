@@ -1,7 +1,6 @@
-# Local stack. `docker compose up` starts postgres now; api and web are
-# enabled by uncommenting their blocks once apps/api/Dockerfile and
-# apps/web/Dockerfile exist (build context is the repo root so that
-# packages/shared is available to both).
+# Local stack: postgres, api (http://localhost:3001) and web (nginx, http://localhost:5174).
+# Build context is the repo root so that packages/shared is available to both images.
+# The dev server keeps 5173; both origins are allowed by the API's CORS_ORIGINS.
 name: veyra-orbital
 
 services:
@@ -27,28 +26,32 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-veyra}:${POSTGRES_PASSWORD:-veyra}@postgres:5432/${POSTGRES_DB:-veyra}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174}
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
       PORT: 3001
     ports:
       - '${API_PORT:-3001}:3001'
     # container command runs migrations and seed, then starts the server
 
-  # web:
-  #   build:
-  #     context: .
-  #     dockerfile: apps/web/Dockerfile
-  #     args:
-  #       VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
-  #   depends_on:
-  #     - api
-  #   ports:
-  #     - '${WEB_PORT:-5173}:80'
+  web:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3001}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_PORT:-5174}:80'
 
 volumes:
   postgres-data:
