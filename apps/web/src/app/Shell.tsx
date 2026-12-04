@@ -6,6 +6,7 @@ import { SkipLink } from '../components/layout/SkipLink';
 import { useFx } from '../lib/fx/load-fx';
 import { useHeroStatic } from '../lib/hero-static';
 import { scrollToTarget } from '../lib/scroll';
+import { seekAnchor } from '../lib/scroll-hash';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 
 /**
@@ -19,7 +20,11 @@ export function Shell() {
 
   // New page, new scroll position (unless the URL points at an anchor).
   useEffect(() => {
-    if (!hash) scrollToTarget(0, { immediate: true });
+    if (!hash) {
+      scrollToTarget(0, { immediate: true });
+      return;
+    }
+    return seekAnchor(decodeURIComponent(hash.slice(1)));
   }, [pathname, hash]);
 
   return (

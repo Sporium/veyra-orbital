@@ -4,7 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { NAV } from '../../content/copy';
 import { ROUTES, SITE } from '../../content/site';
 import { initialNavScroll, nextNavScroll, type NavScroll } from '../../lib/nav-state';
-import { getLenis, scrollToTarget } from '../../lib/scroll';
+import { getLenis } from '../../lib/scroll';
+import { seekAnchor } from '../../lib/scroll-hash';
 import { ButtonLink } from '../ui/Button';
 import './nav.css';
 
@@ -19,9 +20,8 @@ function useSectionLink(onNavigate?: () => void) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       onNavigate?.();
-      const target = document.getElementById(id);
-      if (onLanding && target) {
-        scrollToTarget(target);
+      if (onLanding) {
+        seekAnchor(id);
         window.history.replaceState(null, '', `#${id}`);
       } else {
         void navigate(`${ROUTES.landing}#${id}`);
