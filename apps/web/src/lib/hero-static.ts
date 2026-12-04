@@ -15,7 +15,12 @@ export const getHeroStatic = (): HTMLElement | null => document.getElementById(H
 
 export function setHeroStaticVisible(visible: boolean) {
   const el = getHeroStatic();
-  if (el) el.hidden = !visible;
+  if (!el) return;
+  el.hidden = !visible;
+  // Off the landing the hero (and its h1) must leave the accessibility tree and the tab order.
+  el.toggleAttribute('inert', !visible);
+  if (visible) el.removeAttribute('aria-hidden');
+  else el.setAttribute('aria-hidden', 'true');
 }
 
 /** Delegated click handling for the static CTAs. Returns the cleanup. */
