@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { MotionProvider } from '../../lib/motion-context';
 import Footer from './Footer';
@@ -9,7 +10,9 @@ describe('Footer', () => {
     const user = userEvent.setup();
     render(
       <MotionProvider>
-        <Footer />
+        <MemoryRouter>
+          <Footer />
+        </MemoryRouter>
       </MotionProvider>,
     );
     const btn = screen.getByRole('button', { name: /motion:/i });
@@ -23,7 +26,9 @@ describe('Footer', () => {
   it('keeps the fictional-company line and the NASA credit', () => {
     render(
       <MotionProvider>
-        <Footer />
+        <MemoryRouter>
+          <Footer />
+        </MemoryRouter>
       </MotionProvider>,
     );
     expect(screen.getByText(/fictional company/i)).toHaveTextContent(/NASA, public domain/);

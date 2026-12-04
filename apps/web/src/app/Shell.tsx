@@ -7,7 +7,11 @@ import { useFx } from '../lib/fx/load-fx';
 import { useHeroStatic } from '../lib/hero-static';
 import { scrollToTarget } from '../lib/scroll';
 import { seekAnchor } from '../lib/scroll-hash';
+import { LazySection } from '../components/LazySection';
+import { lazyWithRetry } from '../lib/lazy-with-retry';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
+
+const Footer = lazyWithRetry(() => import('../components/layout/Footer'));
 
 /**
  * Layout route. Page content renders into <main id="main"> (static, in index.html) through #root;
@@ -38,6 +42,11 @@ export function Shell() {
           <Outlet />
         </Suspense>
       </RouteErrorBoundary>
+      <ChromePortal slot="bottom">
+        <LazySection fallback={<div aria-hidden="true" style={{ minHeight: '60vh' }} />}>
+          <Footer />
+        </LazySection>
+      </ChromePortal>
     </>
   );
 }

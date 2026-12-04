@@ -9,7 +9,7 @@ import '../sections/Journey/journey.css';
 /**
  * The landing page. The hero (h1, subline, CTAs, limb, readouts) is prerendered into index.html
  * and is NOT rendered here. Sections mount below it in page order:
- *   Hero (static), Manifesto, Journey, Station, Experiences, Earth, Tiers, FAQ, Final CTA.
+ *   Hero (static), Manifesto, Journey, Station, Experiences, Earth, Tiers, FAQ, Final CTA. The footer is rendered by Shell on every route.
  * The sections below the hero are lazy chunks with reserved height, so CLS stays at 0.
  */
 const Manifesto = lazyWithRetry(() => import('../sections/Manifesto/Manifesto'));
@@ -18,7 +18,6 @@ const Cabins = lazyWithRetry(() => import('../sections/Station/Cabins'));
 const Earth = lazyWithRetry(() => import('../sections/Earth/EarthSection'));
 const Faq = lazyWithRetry(() => import('../sections/Faq/Faq'));
 const FinalCta = lazyWithRetry(() => import('../sections/FinalCta/FinalCta'));
-const Footer = lazyWithRetry(() => import('../components/layout/Footer'));
 const Experiences = lazyWithRetry(() => import('../sections/Experiences/Experiences'));
 const Missions = lazyWithRetry(() => import('../sections/Missions/Missions'));
 
@@ -74,9 +73,6 @@ export default function Landing() {
       </LazySection>
       <LazySection fallback={<Reserved vh={100} />}>
         <FinalCta />
-      </LazySection>
-      <LazySection fallback={<Reserved vh={60} />}>
-        <Footer />
       </LazySection>
     </>
   );
