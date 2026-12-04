@@ -107,7 +107,7 @@ export function Ruler() {
         <ul className="ruler__majors">
           {majors.map((m) => (
             <li key={m.id} style={{ top: `${(m.pos * 100).toFixed(2)}cqh` }}>
-              <a href={`#${m.id}`} onClick={go(m.id)} data-scramble>
+              <a href={`#${m.id}`} tabIndex={-1} onClick={go(m.id)} data-scramble>
                 {m.label}
               </a>
             </li>
