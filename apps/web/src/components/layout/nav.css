@@ -161,6 +161,9 @@
   .nav__bar {
     gap: 12px;
   }
+  .nav__end {
+    gap: 20px;
+  }
   .nav__bar > .nav__mark {
     letter-spacing: 0.2em;
     margin-right: -0.2em;
