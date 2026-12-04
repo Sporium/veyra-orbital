@@ -1,0 +1,94 @@
+.marquee {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(24px, 4vw, 56px);
+  border-block: 1px solid var(--color-line);
+  --marquee-s: 38s;
+}
+.marquee__row {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-s) linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee__row,
+.marquee:focus-within .marquee__row,
+.marquee[data-paused] .marquee__row {
+  animation-play-state: paused;
+}
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35em;
+  padding-right: 0.35em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: var(--text-display-band);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.marquee__w {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(236 230 218 / 0.55);
+}
+.marquee__w--fill {
+  color: var(--color-bone);
+  -webkit-text-stroke: 0;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (max-width: 767px) {
+  .marquee {
+    --marquee-s: 30s;
+  }
+}
+html[data-motion='calm'] .marquee {
+  --marquee-s: 60s;
+}
+/* Reduced: static, centred, filled. */
+:root[data-motion='reduced'] .marquee__row {
+  animation: none;
+  width: auto;
+  justify-content: center;
+}
+:root[data-motion='reduced'] .marquee__track[aria-hidden='true'] {
+  display: none;
+}
+:root[data-motion='reduced'] .marquee__track {
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+}
+:root[data-motion='reduced'] .marquee__w {
+  color: var(--color-bone);
+  -webkit-text-stroke: 0;
+}
+
+.marquee__pause {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: var(--spacing-margin);
+  min-height: 32px;
+  padding-inline: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-xs);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--color-mist);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-input);
+  background: rgb(5 6 8 / 0.6);
+}
+.marquee__pause:hover {
+  color: var(--color-bone);
+}
+:root[data-motion='reduced'] .marquee__pause {
+  display: none;
+}
