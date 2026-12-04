@@ -1,4 +1,5 @@
-import { CABINS, formatCreditsCompact, type CabinCode } from '@veyra/shared';
+import { CABINS, type CabinCode } from '@veyra/shared/catalog';
+import { formatCreditsCompact } from '@veyra/shared/money';
 import type { ArtName } from './art';
 
 export type WindowShape = 'porthole' | 'wall' | 'dome';

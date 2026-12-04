@@ -1,4 +1,5 @@
-import { CABINS, formatCredits, type CabinCode } from '@veyra/shared';
+import { CABINS, type CabinCode } from '@veyra/shared/catalog';
+import { formatCredits } from '@veyra/shared/money';
 
 /** Mission tier copy. Prices and capacity come from the shared catalog, never from here. */
 export interface TierView {

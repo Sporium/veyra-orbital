@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MINOR_PER_CREDIT } from '@veyra/shared';
+import { MINOR_PER_CREDIT } from '@veyra/shared/money';
 import { countUpValue, group } from '../../lib/count-up';
 import { ticker } from '../../lib/fx/ticker';
 import { useInView } from '../../lib/use-in-view';

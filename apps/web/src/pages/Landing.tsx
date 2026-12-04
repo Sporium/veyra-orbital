@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { LazySection } from '../components/LazySection';
 import { lazyWithRetry } from '../lib/lazy-with-retry';
 import '../sections/Journey/journey.css';
@@ -11,6 +10,8 @@ import '../sections/Journey/journey.css';
  */
 const Manifesto = lazyWithRetry(() => import('../sections/Manifesto/Manifesto'));
 const Journey = lazyWithRetry(() => import('../sections/Journey/Journey'));
+const Cabins = lazyWithRetry(() => import('../sections/Station/Cabins'));
+const Earth = lazyWithRetry(() => import('../sections/Earth/EarthSection'));
 const Missions = lazyWithRetry(() => import('../sections/Missions/Missions'));
 
 const Reserved = ({ vh }: { vh: number }) => (
@@ -29,9 +30,15 @@ export default function Landing() {
       <LazySection fallback={JourneyShell}>
         <Journey />
       </LazySection>
-      <Suspense fallback={<Reserved vh={90} />}>
+      <LazySection fallback={<Reserved vh={110} />}>
+        <Cabins />
+      </LazySection>
+      <LazySection fallback={<Reserved vh={110} />}>
+        <Earth />
+      </LazySection>
+      <LazySection fallback={<Reserved vh={110} />}>
         <Missions />
-      </Suspense>
+      </LazySection>
     </>
   );
 }

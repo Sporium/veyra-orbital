@@ -5,7 +5,11 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "node"],
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": {
+      "@/*": ["src/*"],
+      "@veyra/shared/catalog": ["../../packages/shared/src/catalog.ts"],
+      "@veyra/shared/money": ["../../packages/shared/src/money.ts"]
+    }
   },
   "include": ["src", "build", "scripts", "vite.config.ts", "vitest.config.ts"]
 }
