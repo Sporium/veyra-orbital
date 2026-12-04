@@ -387,25 +387,3 @@
 .j-plate:not([data-j-plate='0']) img {
   opacity: 0.004;
 }
-
-/* Diagnostics (?diag=name): one suspect off at a time, to bisect GPU black frames on a real display. */
-html[data-diag='noplates'] .j-plates,
-html[data-diag='nostars'] .j-stars {
-  display: none;
-}
-html[data-diag='nowc'] .journey[data-pinned] .j-art > * {
-  will-change: auto;
-}
-html[data-diag='nocontain'] .j-art {
-  contain: none;
-}
-html[data-diag='nostation'] .j-station,
-html[data-diag='nostation'] .j-capsule {
-  display: none;
-}
-html[data-diag='nofill'] .journey .poster__fill {
-  clip-path: none !important;
-}
-html[data-diag='nohud'] .journey [data-j-hud] {
-  display: none;
-}
