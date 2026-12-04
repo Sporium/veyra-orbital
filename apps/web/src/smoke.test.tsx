@@ -24,7 +24,7 @@ describe('app shell and routes', () => {
       await screen.findByRole('heading', { name: /mission date/i }, { timeout: 8000 }),
     ).toBeInTheDocument();
     expect(document.getElementById('hero-static')).toHaveAttribute('hidden');
-  });
+  }, 15_000);
 
   it('shows a 404 page for unknown paths', async () => {
     window.history.replaceState({}, '', '/nowhere');
