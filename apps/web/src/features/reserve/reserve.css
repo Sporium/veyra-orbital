@@ -159,13 +159,16 @@
 
 /* Departure pips: one per cabin, lit in sequence on hover. */
 .rf-pip {
+  box-sizing: border-box;
   width: 14px;
-  height: 3px;
-  background: var(--color-line-strong);
+  height: 6px;
+  border: 1px solid var(--color-dust);
+  background: transparent;
   transition: background-color var(--dur-ui) var(--ease-ui);
   transition-delay: calc(var(--i, 0) * 40ms);
 }
 .rf-pip[data-on] {
+  border-color: var(--color-bone);
   background: var(--color-bone);
 }
 .rf-option:not([data-disabled]):hover .rf-pip[data-on] {
