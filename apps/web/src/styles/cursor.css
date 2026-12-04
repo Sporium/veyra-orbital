@@ -1,7 +1,7 @@
 /*
  * Custom cursor (design-v3 §4). Loaded with the fx chunk, so touch, calm and reduced motion never
  * download it. Positioning is transform only; the ring's size is a scale, never width/height.
- * mix-blend-mode is used on the 6 px dot only.
+ * No blend modes: mix-blend-mode on the dot forced the whole backdrop to be re-composited every frame.
  */
 html[data-cursor-on],
 html[data-cursor-on] * {
@@ -51,7 +51,6 @@ html[data-cursor-on]
   margin: -3px 0 0 -3px;
   border-radius: 50%;
   background: var(--color-bone);
-  mix-blend-mode: difference;
   transition: opacity var(--dur-ui) var(--ease-ui);
 }
 
