@@ -3,6 +3,7 @@ import { CABINS } from '@veyra/shared';
 import { Button } from '../../../components/ui/Button';
 import type { SubmitOutcome } from '../state/submit';
 import { formatDate } from '../state/format';
+import { CONTACT } from '../../../content/site';
 
 function Panel({
   title,
@@ -99,7 +100,7 @@ export function OutcomePanel({
               <Button onClick={actions.keepExisting}>Keep this reservation</Button>
               <a
                 className="inline-flex min-h-11 items-center px-2 text-small text-mist underline underline-offset-4 hover:text-bone"
-                href={`mailto:reservations@veyra-orbital.example?subject=${subject}`}
+                href={`mailto:${CONTACT.reservations}?subject=${subject}`}
               >
                 Contact a specialist to change it
               </a>

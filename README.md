@@ -148,6 +148,7 @@ From `.env.example`.
 | `PORT`                                                               | `3001`                                        | api                   | API listen port.                                                                                                    |
 | `WEB_PORT`                                                           | `5174`                                        | compose (web service) | Host port of the web container.                                                                                     |
 | `VITE_API_URL`                                                       | `http://localhost:3001`                       | web build             | API origin baked into the web build (also drives the CSP `connect-src`).                                            |
+| `VITE_SITE_URL`                                                      | `https://veyra-orbital.example`               | web build             | Public origin for `SITE.url`, `robots.txt` and `sitemap.xml`.                                                       |
 | `VITE_FX`                                                            | `on`                                          | web build             | `off` drops the fx chunk (emergency calm site).                                                                     |
 
 ### Scripts
@@ -259,7 +260,8 @@ Other:
 - The generated security headers (CSP, `Referrer-Policy`, `Permissions-Policy`) were seen on `/` from the nginx image; they were not exercised in a browser against nginx, and the Cloudflare `_headers` variant has not been run on Cloudflare.
 - The rate limiter is in memory, per API instance. A shared store is the scale path.
 - Lighthouse accessibility scores predate the contrast fix and were not re-run.
-- `robots.txt` and the `SITE.url` canonical point at `veyra-orbital.example` until the real origin is set at deploy.
+- `robots.txt`, `sitemap.xml` and `SITE.url` use the placeholder `https://veyra-orbital.example` until `VITE_SITE_URL` is set for the web build (the build emits both files from it).
+- The mailto addresses (press, careers, hello, reservations at `veyra-orbital.example`) are fictional; the `.example` TLD never resolves. They live in `CONTACT` in `apps/web/src/content/site.ts`.
 - No Playwright end-to-end tests; the multi-tab sold-out case is covered by the API concurrency tests and by hand.
 - `TRUSTED_PROXY_HOPS` for the chosen host is a guess until checked on day 1 (see `docs/DEPLOY.md`).
 

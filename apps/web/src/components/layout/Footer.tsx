@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Container } from '../ui/Container';
 import { ART_CREDIT } from '../../content/art';
-import { SECTIONS } from '../../content/site';
+import { CONTACT, SECTIONS } from '../../content/site';
 import { useMotionLevel } from '../../lib/motion-context';
 import { stationGroundPoint } from '../../sections/Earth/orbit';
 import { Wordmark } from './Wordmark';
@@ -22,9 +22,9 @@ const COLUMNS: ReadonlyArray<{
   {
     title: 'Company',
     items: [
-      { label: 'Press', href: 'mailto:press@veyra-orbital.example' },
-      { label: 'Careers', href: 'mailto:careers@veyra-orbital.example' },
-      { label: 'Contact', href: 'mailto:hello@veyra-orbital.example' },
+      { label: 'Press', href: `mailto:${CONTACT.press}` },
+      { label: 'Careers', href: `mailto:${CONTACT.careers}` },
+      { label: 'Contact', href: `mailto:${CONTACT.general}` },
     ],
   },
   { title: 'Legal', items: [{ label: 'Legal' }, { label: 'Privacy' }] },
