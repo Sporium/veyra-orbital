@@ -89,7 +89,7 @@ export default function EarthSection() {
         <h2
           id="earth-title"
           style={posterStyle(6)}
-          className="pointer-events-none absolute inset-x-0 top-[12%] z-20 px-margin mix-blend-difference text-center font-display leading-[0.82] tracking-[-0.045em] font-extralight md:top-1/2 md:-translate-y-1/2 text-bone/90 select-none"
+          className="poster-fit pointer-events-none absolute inset-x-0 top-[12%] z-20 px-margin mix-blend-difference text-center font-display leading-[0.82] tracking-[-0.045em] font-extralight md:top-1/2 md:-translate-y-1/2 text-bone/90 select-none"
         >
           Above.
         </h2>

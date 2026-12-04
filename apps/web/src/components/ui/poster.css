@@ -1,3 +1,7 @@
+/* Elements sized by posterStyle() carry --poster-fs (all widths) and optionally --poster-fs-m. */
+.poster-fit {
+  font-size: var(--poster-fs);
+}
 /* Poster word: outline underneath, real filled text on top clipped by --fill. */
 .poster {
   position: relative;
@@ -25,4 +29,12 @@
 }
 .poster[data-reverse] .poster__fill {
   clip-path: inset(-30% -2% -30% calc((1 - var(--fill)) * 100%));
+}
+
+/* Phones: fit the word to the content width (declared last so it wins over the base size). */
+@media (max-width: 767px) {
+  .poster-fit,
+  .poster {
+    font-size: var(--poster-fs-m, var(--poster-fs, var(--text-display-poster)));
+  }
 }

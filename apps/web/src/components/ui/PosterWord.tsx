@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { posterFitSize } from '../../lib/poster';
 import './poster.css';
 
 /** Outline-and-fill poster word. The filled copy is the real text; the outline is decoration. */
@@ -18,7 +19,13 @@ export function PosterWord({
       ref={wordRef}
       className="poster"
       data-reverse={reverse ? '' : undefined}
-      style={{ '--chars': text.length, '--fill': fill } as CSSProperties}
+      style={
+        {
+          '--chars': text.length,
+          '--fill': fill,
+          '--poster-fs-m': posterFitSize(text),
+        } as CSSProperties
+      }
     >
       <span className="poster__outline" aria-hidden="true">
         {text}

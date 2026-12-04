@@ -59,8 +59,8 @@ export default function FinalCta() {
             The planet is waiting to be
           </span>
           <span
-            style={posterStyle(5)}
-            className="mt-8 block font-display leading-[0.82] tracking-[-0.045em] font-extralight text-bone"
+            style={posterStyle(5, '4.5rem', 'Seen.')}
+            className="poster-fit mt-8 block font-display leading-[0.82] tracking-[-0.045em] font-extralight text-bone"
           >
             Seen.
           </span>
