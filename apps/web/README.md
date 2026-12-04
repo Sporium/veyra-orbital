@@ -32,3 +32,9 @@ pnpm --filter @veyra/web build      # tsc + vite build (prerenders the hero into
 - Animate transform, opacity and clip-path only. Every effect reads the motion level (CSS `data-motion` or `useMotionLevel`).
 - Hand-written class names must not collide with Tailwind utilities (`.ring` did).
 - `VITE_FX=off` drops the fx chunk (emergency calm site). `VITE_API_URL` sets the API origin.
+
+## Bundle budget and headers
+
+- The `/reserve` chunk is about 56 KB gzip (plus the shared 28 KB `@veyra/shared` chunk with zod). The reserve modules import the `@veyra/shared` barrel statically, so zod ships with the route. The budget is re-baselined for that cause; zod/mini was considered and rejected. The landing does not download zod: `getAvailability` (landing) only does a small structural check, and the strict schema path (`getAvailabilityStrict`) is used by the reserve flow.
+- `pnpm build` emits `dist/_headers` (Cloudflare Pages / Netlify) and `dist/security-headers.inc` (included by `nginx.conf` in every location). The CSP hashes are computed from the final `index.html` (Vite re-minifies the inline boot CSS, so hashing the source would not match). `connect-src` uses the origin of `VITE_API_URL` at build time.
+- `public/robots.txt` points at a placeholder sitemap host; set the real origin at deploy.
