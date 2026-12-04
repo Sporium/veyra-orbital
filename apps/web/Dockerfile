@@ -8,7 +8,7 @@ COPY packages/shared/package.json packages/shared/
 COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile --filter @veyra/web...
 COPY packages/shared packages/shared
-# Selective copy: host node_modules must never enter the image (no root .dockerignore yet).
+# Selective copy: host node_modules must never enter the image.
 COPY apps/web/index.html apps/web/tsconfig.json apps/web/vite.config.ts apps/web/
 COPY apps/web/build apps/web/build
 COPY apps/web/public apps/web/public

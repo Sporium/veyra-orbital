@@ -1,0 +1,12 @@
+# Shared by apps/api/Dockerfile and apps/web/Dockerfile (build context is the repo root).
+# A single root file is used on purpose: some hosts (Render) mis-read per-Dockerfile ignore files.
+**/node_modules
+**/dist
+**/coverage
+.git
+.worktrees
+.github
+.env
+.env.*
+docs
+**/*.log
