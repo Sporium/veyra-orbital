@@ -36,7 +36,11 @@ function FrozenPanel({ i }: { i: number }) {
     applyFrame(
       el,
       journeyState(FROZEN_P[i]!),
-      { w: r.width || 1280, h: r.height || 720, mobile: window.innerWidth < 768 },
+      {
+        w: r.width || 1280, // Art zone: the top 55% only, so the capsule and station never overlap the poster word.
+        h: (r.height || 720) * 0.55,
+        mobile: window.innerWidth < 768,
+      },
       { staticPlates: true },
     );
   }, [i]);
