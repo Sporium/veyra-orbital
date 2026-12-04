@@ -210,6 +210,8 @@
   opacity: 0;
 }
 .j-flash {
+  /* Unused since the flash pulses were dropped; a full-stage layer for nothing. */
+  display: none;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -382,6 +384,6 @@
      (a full-viewport texture, about 28 MB on a 2x display). */
   display: none;
 }
-.j-plate:not([data-j-plate='0']) {
+.j-plate:not([data-j-plate='0']) img {
   opacity: 0;
 }

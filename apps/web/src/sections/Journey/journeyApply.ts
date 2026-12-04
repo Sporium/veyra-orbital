@@ -28,10 +28,21 @@ function els(root: HTMLElement): Els {
 const px = (n: number) => Math.round(n * 100) / 100;
 const op = (n: number) => String(Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000);
 
+/**
+ * The fade is applied to the photo itself (base 0.6), never to the wrapper: an opacity on the
+ * wrapper around an image that has its own opacity forces an offscreen pass per plate, which on a
+ * 2x display is one more full-viewport texture each.
+ */
+const PLATE_BASE_OPACITY = 0.6;
+function setPlateOpacity(pl: HTMLElement, t: number): void {
+  const img = pl.querySelector('img');
+  if (img) img.style.opacity = op(t * PLATE_BASE_OPACITY);
+}
+
 /** Static plate state: plates up to the chapter are shown, later ones fully faded out. */
 export function applyPlateStates(root: HTMLElement, chapter: number): void {
   root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
-    pl.style.opacity = Number(pl.dataset.jPlate) <= chapter ? '1' : '0';
+    setPlateOpacity(pl, Number(pl.dataset.jPlate) <= chapter ? 1 : 0);
   });
 }
 
@@ -48,7 +59,7 @@ export function applyPlateScrub(root: HTMLElement, p: number): void {
     const i = Number(pl.dataset.jPlate);
     const t =
       i === 0 ? 1 : Math.min(1, Math.max(0, (p - (CHAPTER_EDGES[i] as number)) / PLATE_FADE));
-    pl.style.opacity = op(t * t * (3 - 2 * t));
+    setPlateOpacity(pl, t * t * (3 - 2 * t));
   });
 }
 
