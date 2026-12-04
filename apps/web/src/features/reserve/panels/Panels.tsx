@@ -15,7 +15,7 @@ function Panel({
 }) {
   return (
     <div role="alert" className="rounded-input border border-line-strong bg-deep p-6 md:p-8">
-      <h3 className="font-display text-title font-light text-bone">{title}</h3>
+      <h2 className="font-display text-title font-light text-bone">{title}</h2>
       {children ? <div className="mt-2 text-small text-mist">{children}</div> : null}
       <div className="mt-6 flex flex-wrap gap-3">{actions}</div>
     </div>

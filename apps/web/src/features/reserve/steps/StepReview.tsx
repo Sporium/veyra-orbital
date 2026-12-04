@@ -20,7 +20,7 @@ function Block({
   return (
     <div className="border-t border-line py-5">
       <div className="flex items-baseline justify-between">
-        <h3 className="font-mono text-mono-xs tracking-mono text-dust uppercase">{title}</h3>
+        <h2 className="font-mono text-mono-xs tracking-mono text-dust uppercase">{title}</h2>
         <button
           type="button"
           onClick={onEdit}
