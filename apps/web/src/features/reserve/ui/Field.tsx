@@ -59,7 +59,8 @@ export function Field({ label, error, hint, optional, className, children }: Fie
           <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" />
           <path d="M7 4v3.6M7 9.6v.1" stroke="currentColor" strokeLinecap="round" />
         </svg>
-        <span>{error}</span>
+        {/* The native date control shows the browser's own format, so drop the ISO hint. */}
+        <span>{error?.replace(/\s*\(YYYY-MM-DD\)/, '')}</span>
       </p>
     </div>
   );
