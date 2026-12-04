@@ -5,5 +5,5 @@ import type { CSSProperties } from 'react';
  * `text-display-poster` token reads `--chars` at :root, so a per-element --chars never reaches it.)
  */
 export function posterStyle(chars: number, min = '4.5rem'): CSSProperties {
-  return { fontSize: `clamp(${min}, min(25vw, calc(160vw / ${chars})), 30rem)` };
+  return { fontSize: `clamp(${min}, min(34vw, calc(178vw / ${chars})), 30rem)` };
 }
