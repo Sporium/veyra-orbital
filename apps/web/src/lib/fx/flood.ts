@@ -40,7 +40,7 @@ export function triggerFlood(kind: FloodKind): void {
   const peak = floodPeak(getMotionLevel());
   if (peak === 0 || typeof document === 'undefined') return;
   const node = ensure();
-  node.getAnimations().forEach((a) => a.cancel());
+  node.getAnimations?.().forEach((a) => a.cancel());
   const rest = kind === 'final' ? 0.14 * (peak / 0.38) : 0;
   const rise = kind === 'success' ? 1600 : 1400;
   const hold = 200;
@@ -66,7 +66,7 @@ export function triggerFlood(kind: FloodKind): void {
 export function mountFlood(): () => void {
   ensure();
   return () => {
-    el?.getAnimations().forEach((a) => a.cancel());
+    el?.getAnimations?.().forEach((a) => a.cancel());
     el?.remove();
     el = null;
   };
