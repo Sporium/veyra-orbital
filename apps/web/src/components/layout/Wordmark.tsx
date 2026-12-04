@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
 import { useMotionLevel } from '../../lib/motion-context';
 import { ticker } from '../../lib/fx/ticker';
 import { proximityWeight } from '../../lib/proximity-weight';
@@ -57,8 +56,8 @@ export function Wordmark() {
     <p
       ref={root}
       aria-hidden="true"
-      style={{ '--chars': 19 } as CSSProperties}
-      className="mt-12 translate-y-[18%] text-center font-sans text-display-poster leading-[0.82] font-light whitespace-nowrap text-bone/90 select-none"
+      style={{ fontSize: '12.4vw' }}
+      className="mt-12 translate-y-[18%] text-center font-sans leading-[0.82] font-light whitespace-nowrap text-bone/90 select-none"
     >
       {[...TEXT].map((c, i) => (
         <span key={i} data-ch>

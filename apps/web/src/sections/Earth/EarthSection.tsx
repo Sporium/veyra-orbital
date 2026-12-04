@@ -7,6 +7,7 @@ import { cn } from '../../lib/cn';
 import { detectGpuTier } from '../../lib/gpu-tier';
 import { lazyWithRetry } from '../../lib/lazy-with-retry';
 import { useMotionLevel } from '../../lib/motion-context';
+import { posterStyle } from '../../lib/poster';
 import { useInView } from '../../lib/use-in-view';
 import { isWebGLAvailable } from '../../lib/webgl';
 import { shouldUseFallback } from './earth-logic';
@@ -87,8 +88,8 @@ export default function EarthSection() {
       >
         <h2
           id="earth-title"
-          style={{ '--chars': 6 } as React.CSSProperties}
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 px-margin text-center font-display text-display-poster font-extralight text-bone/90 select-none"
+          style={posterStyle(6)}
+          className="pointer-events-none absolute inset-x-0 top-[12%] z-0 px-margin text-center font-display leading-[0.82] tracking-[-0.045em] font-extralight md:top-1/2 md:-translate-y-1/2 text-bone/90 select-none"
         >
           Above.
         </h2>

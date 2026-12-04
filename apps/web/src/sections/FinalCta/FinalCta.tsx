@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { Container } from '../../components/ui/Container';
 import { SectionLabel } from '../../components/ui/SectionLabel';
 import { ButtonLink } from '../../components/ui/Button';
 import { getAvailability } from '../../lib/api';
 import { formatCountdown, launchCountdown } from '../../lib/countdown';
 import { nextWindowTag, type NextWindowInput } from '../../lib/next-window';
+import { posterStyle } from '../../lib/poster';
 import { useInView } from '../../lib/use-in-view';
 import './final-cta.css';
 
@@ -59,8 +59,8 @@ export default function FinalCta() {
             The planet is waiting to be
           </span>
           <span
-            style={{ '--chars': 5 } as CSSProperties}
-            className="mt-8 block font-display text-display-poster font-extralight text-bone"
+            style={posterStyle(5)}
+            className="mt-8 block font-display leading-[0.82] tracking-[-0.045em] font-extralight text-bone"
           >
             Seen.
           </span>
