@@ -17,6 +17,8 @@ const Journey = lazyWithRetry(() => import('../sections/Journey/Journey'));
 const Cabins = lazyWithRetry(() => import('../sections/Station/Cabins'));
 const Earth = lazyWithRetry(() => import('../sections/Earth/EarthSection'));
 const Faq = lazyWithRetry(() => import('../sections/Faq/Faq'));
+const FinalCta = lazyWithRetry(() => import('../sections/FinalCta/FinalCta'));
+const Footer = lazyWithRetry(() => import('../components/layout/Footer'));
 const Missions = lazyWithRetry(() => import('../sections/Missions/Missions'));
 
 const Reserved = ({ vh }: { vh: number }) => (
@@ -65,6 +67,12 @@ export default function Landing() {
       </LazySection>
       <LazySection fallback={<Reserved vh={100} />}>
         <Faq />
+      </LazySection>
+      <LazySection fallback={<Reserved vh={100} />}>
+        <FinalCta />
+      </LazySection>
+      <LazySection fallback={<Reserved vh={60} />}>
+        <Footer />
       </LazySection>
     </>
   );
