@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { ChromePortal } from '../components/layout/ChromePortal';
+import { Ruler } from '../sections/Ruler/Ruler';
 import { LazySection } from '../components/LazySection';
 import { afterLoadIdle } from '../lib/fx/load-fx';
 import { lazyWithRetry } from '../lib/lazy-with-retry';
@@ -43,6 +45,9 @@ export default function Landing() {
 
   return (
     <>
+      <ChromePortal slot="top">
+        <Ruler />
+      </ChromePortal>
       <LazySection fallback={<Reserved vh={150} />} margin="100% 0px">
         <Manifesto />
       </LazySection>
