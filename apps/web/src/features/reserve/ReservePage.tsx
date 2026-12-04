@@ -263,8 +263,8 @@ export default function ReservePage() {
           >
             Reserve a seat
           </p>
-          <div className="mt-10 grid gap-12 md:grid-cols-12">
-            <div className="md:col-span-7 md:col-start-6 md:row-start-1">
+          <div className="mt-10 grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1">
               <Stepper step={state.step} reached={reached} onGo={go} />
               <form
                 noValidate
@@ -321,8 +321,8 @@ export default function ReservePage() {
                 ) : null}
               </form>
             </div>
-            <div className="md:col-span-4 md:col-start-1 md:row-start-1">
-              <div className="md:sticky md:top-28">
+            <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1">
+              <div className="lg:sticky lg:top-28">
                 <Summary values={values} departure={departure} />
               </div>
             </div>
