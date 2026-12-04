@@ -19,16 +19,17 @@ function Tier({ t }: { t: TierView }) {
       )}
     >
       {t.featured && (
-        <>
-          <span
-            aria-hidden="true"
-            className="tier__rule absolute inset-x-0 top-0 h-px origin-left bg-terminator"
-          />
-          <p className="mb-6 font-mono text-mono-xs tracking-mono text-terminator uppercase">
-            Most chosen
-          </p>
-        </>
+        <span
+          aria-hidden="true"
+          className="tier__rule absolute inset-x-0 top-0 h-px origin-left bg-terminator"
+        />
       )}
+      <p
+        aria-hidden={t.featured ? undefined : true}
+        className="mb-6 h-4 font-mono text-mono-xs tracking-mono text-terminator uppercase"
+      >
+        {t.featured ? 'Most chosen' : ''}
+      </p>
       <h3 className="font-serif text-title font-[340] text-bone">{t.name}</h3>
       <p className="mt-1 font-mono text-mono-s tracking-mono text-mist uppercase">{t.suite}</p>
       <p className="mt-10 font-mono text-[clamp(1.5rem,1.1rem+1.2vw,2.25rem)] leading-none text-bone">

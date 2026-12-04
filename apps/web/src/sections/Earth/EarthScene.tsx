@@ -37,7 +37,7 @@ export interface EarthSceneProps {
 }
 
 const SUN = new Vector3(-0.62, 0.34, 0.71).normalize();
-const BASE_Z = 3.5;
+const BASE_Z = 4.3;
 
 /**
  * The live Earth. Raw three (no R3F: the reconciler would cost ~45 KB gz of the 260 KB budget),
