@@ -9,6 +9,7 @@ import '../sections/Journey/journey.css';
  *   Hero (static), Manifesto, Journey, Station, Experiences, Earth, Tiers, FAQ, Final CTA.
  * The sections below the hero are lazy chunks with reserved height, so CLS stays at 0.
  */
+const Manifesto = lazyWithRetry(() => import('../sections/Manifesto/Manifesto'));
 const Journey = lazyWithRetry(() => import('../sections/Journey/Journey'));
 const Missions = lazyWithRetry(() => import('../sections/Missions/Missions'));
 
@@ -22,6 +23,9 @@ const JourneyShell = <section id="journey" className="journey" aria-hidden="true
 export default function Landing() {
   return (
     <>
+      <LazySection fallback={<Reserved vh={150} />} margin="100% 0px">
+        <Manifesto />
+      </LazySection>
       <LazySection fallback={JourneyShell}>
         <Journey />
       </LazySection>

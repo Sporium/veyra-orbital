@@ -1,0 +1,37 @@
+.manifesto {
+  position: relative;
+  padding-block: var(--spacing-section);
+  background: var(--color-void);
+  overflow-x: clip;
+}
+.manifesto__text {
+  margin: clamp(48px, 8vw, 112px) 0 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: var(--text-display-m);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 72;
+  color: var(--color-bone);
+}
+@media (min-width: 900px) {
+  .manifesto__text {
+    max-width: 30ch;
+    margin-left: calc((100% - 11 * var(--spacing-gutter)) / 12 * 1 + var(--spacing-gutter));
+  }
+}
+.manifesto__poster {
+  margin-top: clamp(48px, 8vw, 120px);
+  overflow-x: clip;
+  padding-right: 6vw;
+  margin-right: -6vw;
+}
+.manifesto__tele {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: clamp(24px, 3vw, 40px) 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+}
