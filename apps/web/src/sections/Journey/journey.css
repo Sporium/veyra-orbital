@@ -273,35 +273,6 @@
   color: var(--color-mist);
 }
 
-/* Poster word: outline underneath, real filled text on top clipped by --fill. */
-.poster {
-  position: relative;
-  display: block;
-  margin: 0 0 20px;
-  font-family: var(--font-display);
-  font-weight: 200;
-  font-size: var(--text-display-poster);
-  line-height: 0.82;
-  letter-spacing: -0.045em;
-  font-variation-settings: 'opsz' 72;
-  white-space: nowrap;
-  --fill: 1;
-}
-.poster__outline {
-  display: block;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(236 230 218 / 0.55);
-}
-.poster__fill {
-  position: absolute;
-  inset: 0;
-  color: var(--color-bone);
-  clip-path: inset(-30% calc((1 - var(--fill)) * 100%) -30% -2%);
-}
-.poster[data-reverse] .poster__fill {
-  clip-path: inset(-30% -2% -30% calc((1 - var(--fill)) * 100%));
-}
-
 /* HUD (L4) */
 .journey__hud {
   position: absolute;

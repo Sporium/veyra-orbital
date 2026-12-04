@@ -1,38 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
 import { JOURNEY } from '../../content/journey';
 import { useMotionLevel } from '../../lib/motion-context';
 import { applyFrame } from './journeyApply';
 import { FROZEN_P, formatClock, journeyState } from './journeyState';
 import { JourneyArt } from './JourneyArt';
+import { PosterWord } from '../../components/ui/PosterWord';
 import './journey.css';
-
-/** Outline-and-fill poster word. The filled copy is the real text; the outline is decoration. */
-export function PosterWord({
-  text,
-  fill = 1,
-  reverse,
-  wordRef,
-}: {
-  text: string;
-  fill?: number;
-  reverse?: boolean;
-  wordRef?: (el: HTMLSpanElement | null) => void;
-}) {
-  return (
-    <span
-      ref={wordRef}
-      className="poster"
-      data-reverse={reverse ? '' : undefined}
-      style={{ '--chars': text.length, '--fill': fill } as CSSProperties}
-    >
-      <span className="poster__outline" aria-hidden="true">
-        {text}
-      </span>
-      <span className="poster__fill">{text}</span>
-    </span>
-  );
-}
 
 function Copy({ i, frozen }: { i: number; frozen?: boolean }) {
   const c = JOURNEY.chapters[i]!;
