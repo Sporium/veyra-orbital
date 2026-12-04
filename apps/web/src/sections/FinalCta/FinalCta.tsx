@@ -60,7 +60,7 @@ export default function FinalCta() {
           </span>
           <span
             style={{ '--chars': 5 } as CSSProperties}
-            className="mt-2 block font-display text-display-poster font-extralight text-bone"
+            className="mt-8 block font-display text-display-poster font-extralight text-bone"
           >
             Seen.
           </span>

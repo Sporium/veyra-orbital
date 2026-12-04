@@ -57,7 +57,7 @@ export function Wordmark() {
     <p
       ref={root}
       aria-hidden="true"
-      style={{ '--chars': 13 } as CSSProperties}
+      style={{ '--chars': 19 } as CSSProperties}
       className="mt-12 translate-y-[18%] text-center font-sans text-display-poster leading-[0.82] font-light whitespace-nowrap text-bone/90 select-none"
     >
       {[...TEXT].map((c, i) => (

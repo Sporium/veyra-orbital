@@ -50,8 +50,8 @@ uniform vec3 uSun;
 varying vec3 vViewN;
 varying vec3 vWorldN;
 void main() {
-  float i = pow(max(0.0, 0.72 - dot(vViewN, vec3(0.0, 0.0, 1.0))), 3.0);
+  float i = pow(max(0.0, 0.7 - dot(vViewN, vec3(0.0, 0.0, 1.0))), 4.0);
   float side = 0.35 + 0.65 * smoothstep(-0.4, 0.5, dot(normalize(vWorldN), normalize(uSun)));
-  gl_FragColor = vec4(vec3(0.56, 0.70, 0.87) * i * side * 1.6, i * side);
+  gl_FragColor = vec4(vec3(0.56, 0.70, 0.87) * i * side * 0.8, i * side * 0.6);
   #include <colorspace_fragment>
 }`;
