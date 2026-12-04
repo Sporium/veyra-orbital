@@ -78,3 +78,195 @@
   height: 1px;
   overflow: hidden;
 }
+
+/* Option cards (departure, cabin) and the guests segmented control: native radios, drawn states. */
+.rf-option {
+  position: relative;
+  display: block;
+  border: 1px solid var(--color-line);
+  background: var(--color-hull);
+  border-radius: var(--radius-input);
+  transition:
+    border-color var(--dur-ui) var(--ease-ui),
+    background-color var(--dur-ui) var(--ease-ui);
+}
+.rf-option input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rf-option:not([data-disabled]):hover {
+  border-color: var(--color-line-strong);
+  background: var(--color-hull-2);
+}
+.rf-option::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--color-terminator);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform var(--dur-scene) var(--ease-drift);
+}
+.rf-option:has(input:checked) {
+  border-color: var(--color-line-strong);
+}
+.rf-option:has(input:checked)::before {
+  transform: scaleY(1);
+}
+.rf-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-terminator);
+  outline-offset: 2px;
+}
+.rf-option[data-disabled] {
+  opacity: 0.45;
+}
+.rf-option[data-disabled] input {
+  cursor: not-allowed;
+}
+
+/* Cabin window outline draws on select (stroke 500 ms). */
+.rf-window path,
+.rf-window circle,
+.rf-window rect {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.rf-option:has(input:not(:checked)) .rf-window .draw {
+  stroke-dashoffset: 1;
+  opacity: 0.5;
+  stroke-dasharray: none;
+}
+.rf-option:has(input:checked) .rf-window .draw {
+  animation: rf-draw 500ms var(--ease-drift) both;
+}
+@keyframes rf-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Departure pips: one per cabin, lit in sequence on hover. */
+.rf-pip {
+  width: 14px;
+  height: 3px;
+  background: var(--color-line-strong);
+  transition: background-color var(--dur-ui) var(--ease-ui);
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+.rf-pip[data-on] {
+  background: var(--color-bone);
+}
+.rf-option:not([data-disabled]):hover .rf-pip[data-on] {
+  background: var(--color-terminator);
+}
+
+.rf-seg {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-mist);
+  transition:
+    background-color var(--dur-ui) var(--ease-ui),
+    color var(--dur-ui) var(--ease-ui),
+    border-color var(--dur-ui) var(--ease-ui);
+}
+.rf-seg input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.rf-seg:has(input:checked) {
+  background: var(--color-bone);
+  color: var(--color-void);
+  border-color: var(--color-bone);
+}
+.rf-seg:has(input:focus-visible) {
+  outline: 2px solid var(--color-terminator);
+  outline-offset: 2px;
+}
+.rf-seg:has(input:disabled) {
+  opacity: 0.4;
+}
+.rf-seg:has(input:disabled) input {
+  cursor: not-allowed;
+}
+
+/* Skeleton: a static block with a slow opacity pulse, no moving gradient. */
+.rf-skel {
+  background: var(--color-hull-2);
+  animation: rf-pulse 1.4s ease-in-out infinite;
+}
+@keyframes rf-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+:root[data-motion='reduced'] .rf-skel {
+  animation: none;
+}
+
+/* Success: accent ring draws (900 ms), one sunrise sweep rises up the panel (1600 ms). */
+.rf-ring {
+  stroke-dasharray: 1;
+  animation: rf-ring 900ms var(--ease-drift) both;
+}
+@keyframes rf-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rf-flood {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 120% 80% at 50% 115%,
+    rgb(232 166 94 / 0.5),
+    rgb(184 116 58 / 0.22) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translateY(40%);
+  animation: rf-sweep 1600ms var(--ease-drift) 150ms both;
+}
+@keyframes rf-sweep {
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0.18;
+    transform: none;
+  }
+}
+:root[data-motion='reduced'] .rf-flood,
+:root[data-motion='reduced'] .rf-ring {
+  animation: none;
+}
+:root[data-motion='reduced'] .rf-flood {
+  opacity: 0;
+}
