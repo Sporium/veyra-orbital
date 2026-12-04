@@ -7,6 +7,7 @@ import {
   Group,
   Line,
   LineBasicMaterial,
+  type Material,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -340,7 +341,15 @@ export default function EarthScene({
       earthMat.dispose();
       atmosMat.dispose();
       ringGeo.dispose();
+      scene.traverse((o) => {
+        const m = o as Mesh;
+        m.geometry?.dispose();
+        const mat = m.material as Material | Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
+        else mat?.dispose();
+      });
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
       api.current = null;
     };
@@ -367,8 +376,12 @@ export default function EarthScene({
 
 /** Report ready after the first frame has been presented (one tick after mount). */
 function requestAnimationFrameFirstPaint(cb: () => void) {
-  const off = ticker.add(() => {
-    off();
+  let off: (() => void) | null = null;
+  let done = false;
+  off = ticker.add(() => {
+    if (done) return;
+    done = true;
+    off?.();
     cb();
   });
 }

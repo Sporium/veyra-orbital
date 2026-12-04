@@ -31,11 +31,22 @@ let gsapTicker: GsapTickerLike | null = null;
 let attachedToGsap = false;
 let rafId = 0;
 let last = 0;
+let warned = false;
 
 function hub(timeSec: number, dtMs: number) {
   // Iterate a snapshot so a subscriber may unsubscribe itself while the frame runs.
   const frame = subs;
-  for (let i = 0; i < frame.length; i++) frame[i]?.fn(timeSec * 1000, dtMs);
+  for (let i = 0; i < frame.length; i++) {
+    try {
+      frame[i]?.fn(timeSec * 1000, dtMs);
+    } catch (err) {
+      // One throwing subscriber must not abort the frame for the others. Log once.
+      if (!warned) {
+        warned = true;
+        console.error('[ticker] subscriber threw', err);
+      }
+    }
+  }
 }
 
 function rafLoop(now: number) {

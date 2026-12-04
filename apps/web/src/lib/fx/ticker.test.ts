@@ -26,6 +26,19 @@ describe('ticker hub (own rAF before GSAP loads)', () => {
     expect(order.length).toBe(n);
   });
 
+  it('isolates a throwing subscriber so the others still run', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let ok = 0;
+    const offBad = ticker.add(() => {
+      throw new Error('boom');
+    }, -1);
+    const offOk = ticker.add(() => ok++, 0);
+    vi.advanceTimersByTime(40);
+    expect(ok).toBeGreaterThan(0);
+    offBad();
+    offOk();
+  });
+
   it('lets a subscriber unsubscribe itself mid-frame', () => {
     let calls = 0;
     const off = ticker.add(() => {
