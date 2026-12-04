@@ -1,5 +1,7 @@
 # VEYRA ORBITAL
 
+**Live:** https://veyra-orbital.pages.dev · API: https://veyra-orbital-ektf.onrender.com/api/health
+
 Launch site for a fictional private space station in low Earth orbit: week-long stays, first flights 2031. A pinned scroll journey (launch, orbit, station, return), a live rotatable Earth, three mission tiers, an FAQ, and a four-step "Reserve a seat" flow that saves to PostgreSQL through our own Node API.
 
 Built as the NexaPay full-stack test task (`docs/BRIEF.md`). The architecture plan is `docs/plan.md`, the design addendum is `docs/design-v3.md`, and how Claude Code was used is in [AI_NOTES.md](./AI_NOTES.md).
@@ -258,11 +260,11 @@ Cut for time (from the plan's cut-list and later decisions):
 
 Other:
 
-- Public URL is not deployed yet (see `docs/DEPLOY.md`); no live Lighthouse scores exist.
+- Live deployment: web on Cloudflare Pages, API on Render (free plan, sleeps after inactivity: the first request after a pause can take about a minute), PostgreSQL on Neon. No Lighthouse run against the live URL yet; the measured numbers above come from a local production build.
 - The generated security headers (CSP, `Referrer-Policy`, `Permissions-Policy`) were seen on `/` from the nginx image; they were not exercised in a browser against nginx, and the Cloudflare `_headers` variant has not been run on Cloudflare.
 - The rate limiter is in memory, per API instance. A shared store is the scale path.
 - Lighthouse accessibility scores predate the contrast fix and were not re-run.
-- `robots.txt`, `sitemap.xml` and `SITE.url` use the placeholder `https://veyra-orbital.example` until `VITE_SITE_URL` is set for the web build (the build emits both files from it).
+- The live build sets `VITE_SITE_URL=https://veyra-orbital.pages.dev`, so `robots.txt`, `sitemap.xml` and `SITE.url` use it. Local builds keep the placeholder `https://veyra-orbital.example`.
 - The mailto addresses (press, careers, hello, reservations at `veyra-orbital.example`) are fictional; the `.example` TLD never resolves. They live in `CONTACT` in `apps/web/src/content/site.ts`.
 - No Playwright end-to-end tests; the multi-tab sold-out case is covered by the API concurrency tests and by hand.
 - `TRUSTED_PROXY_HOPS` for the chosen host is a guess until checked on day 1 (see `docs/DEPLOY.md`).
