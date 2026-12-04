@@ -98,7 +98,7 @@
     transition: opacity var(--dur-ui) var(--ease-ui);
   }
   .ruler__majors a {
-    background: rgb(var(--ink-rgb, 8 8 10) / 0.85);
+    background: rgb(5 6 8 / 0.85);
   }
   .ruler__majors a:hover,
   .ruler__majors a:focus-visible,
