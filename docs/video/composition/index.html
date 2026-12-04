@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>VEYRA ORBITAL - launch film</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Newsreader Variable";
+        font-style: normal;
+        font-weight: 200 500;
+        src: url("assets/fonts/newsreader-display.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Newsreader Variable";
+        font-style: italic;
+        font-weight: 200 500;
+        src: url("assets/fonts/newsreader-display-italic.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Geist Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Geist Mono Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+      }
+      :root {
+        --void: #050608;
+        --deep: #0a0c10;
+        --hull: #12151b;
+        --line: rgba(236, 230, 218, 0.1);
+        --line-strong: rgba(236, 230, 218, 0.22);
+        --bone: #ece6da;
+        --mist: #a49e92;
+        --dust: #8a857b;
+        --term: #e8a65e;
+        --atmos: #8fb3de;
+        --serif: "Newsreader Variable", Georgia, serif;
+        --sans: "Geist Variable", Arial, sans-serif;
+        --mono: "Geist Mono Variable", Menlo, monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--void);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--void);
+        color: var(--bone);
+        font-family: var(--sans);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .inner {
+        position: absolute;
+        inset: 0;
+        background: var(--void);
+        overflow: hidden;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .plate {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .plate img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        object-fit: cover;
+        display: block;
+        transform-origin: 50% 55%;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+      }
+      .mono {
+        font-family: var(--mono);
+        font-weight: 450;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums slashed-zero;
+      }
+      .serif {
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+      }
+      /* top HUD row, bottom row */
+      .hud-top {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 60px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 20px;
+        color: var(--bone);
+      }
+      .hud-top .wm {
+        letter-spacing: 0.3em;
+      }
+      /* masks */
+      .ln {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.14em;
+        margin-bottom: -0.14em;
+      }
+      .ln > span {
+        display: block;
+      }
+      .poster .ln > span {
+        line-height: 1.06;
+      }
+      /* hook */
+      #hl {
+        position: absolute;
+        left: 0;
+        top: 670px;
+        width: 1920px;
+        height: 1px;
+        background: var(--term);
+      }
+      .stars {
+        position: absolute;
+        inset: 0;
+      }
+      .stars i {
+        position: absolute;
+        display: block;
+        border-radius: 50%;
+        background: #ece6da;
+      }
+      #h1 {
+        position: absolute;
+        left: 96px;
+        top: 96px;
+        width: 1500px;
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+        font-weight: 300;
+        font-size: 214px;
+        line-height: 0.86;
+        letter-spacing: -0.035em;
+        color: var(--bone);
+      }
+      #h1 em {
+        font-style: italic;
+        font-weight: 300;
+      }
+      #h1 .l2 {
+        padding-left: 210px;
+      }
+      /* poster words */
+      .poster {
+        position: absolute;
+        left: 96px;
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+        letter-spacing: -0.045em;
+        line-height: 0.82;
+        white-space: nowrap;
+      }
+      .poster .w-out {
+        color: transparent;
+        -webkit-text-stroke: 2px rgba(236, 230, 218, 0.62);
+        font-weight: 200;
+      }
+      .poster .w-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--bone);
+        font-weight: 300;
+      }
+      .body-line {
+        position: absolute;
+        left: 96px;
+        font-size: 36px;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        color: var(--bone);
+        font-weight: 400;
+      }
+      /* readouts */
+      .readout {
+        position: absolute;
+      }
+      .readout .k {
+        font-size: 16px;
+        color: var(--mist);
+        display: block;
+        margin-bottom: 6px;
+      }
+      .readout .v {
+        font-size: 44px;
+        color: var(--bone);
+        display: block;
+        line-height: 1;
+      }
+      .readout .v small {
+        font-size: 18px;
+        color: var(--mist);
+        letter-spacing: 0.08em;
+        margin-left: 8px;
+      }
+      /* altitude ruler */
+      .ruler {
+        position: absolute;
+        left: 1664px;
+        top: 200px;
+        width: 160px;
+        height: 640px;
+      }
+      .ruler .tk {
+        position: absolute;
+        right: 0;
+        height: 1px;
+        background: rgba(236, 230, 218, 0.5);
+      }
+      .ruler .lb {
+        position: absolute;
+        right: 56px;
+        transform: translateY(-50%);
+        font-size: 14px;
+        color: var(--bone);
+        white-space: nowrap;
+      }
+      .ruler .needle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 150px;
+        height: 1px;
+      }
+      .ruler .needle b {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 110px;
+        height: 2px;
+        background: var(--term);
+      }
+      .ruler .needle span {
+        position: absolute;
+        right: 120px;
+        top: -10px;
+        font-size: 16px;
+        color: var(--term);
+        white-space: nowrap;
+      }
+      /* station cards */
+      .cards {
+        position: absolute;
+        left: 1004px;
+        top: 250px;
+        display: flex;
+        gap: 20px;
+      }
+      .card {
+        width: 260px;
+        height: 640px;
+        background: var(--deep);
+        border: 1px solid var(--line-strong);
+        position: relative;
+      }
+      .card .win {
+        height: 190px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+      }
+      .card .win img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card .tg {
+        height: 20px;
+        font-size: 15px;
+        color: var(--term);
+        margin: 18px 20px 0;
+      }
+      .card h3 {
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+        font-weight: 340;
+        font-size: 50px;
+        letter-spacing: -0.01em;
+        margin: 4px 20px 0;
+        color: var(--bone);
+      }
+      .card .su {
+        font-size: 15px;
+        color: var(--mist);
+        margin: 8px 20px 0;
+        line-height: 1.45;
+        min-height: 38px;
+      }
+      .card .pr {
+        font-size: 27px;
+        color: var(--bone);
+        margin: 22px 20px 0;
+        display: block;
+        letter-spacing: 0;
+      }
+      .card .pc {
+        font-size: 15px;
+        color: var(--mist);
+        margin: 6px 20px 0;
+      }
+      .card .nt {
+        font-size: 21px;
+        color: var(--mist);
+        margin: 18px 20px 0;
+        line-height: 1.4;
+        font-weight: 400;
+      }
+      .card .nt2 {
+        font-size: 15px;
+        color: var(--bone);
+        margin: 14px 20px 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .card .rule {
+        position: absolute;
+        left: -1px;
+        right: -1px;
+        top: -1px;
+        height: 1px;
+        background: var(--term);
+        transform-origin: 0 50%;
+      }
+      /* reserve frame */
+      .frame {
+        position: absolute;
+        left: 160px;
+        top: 96px;
+        width: 1600px;
+        height: 888px;
+        background: var(--deep);
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .frame .bar {
+        height: 52px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        font-size: 16px;
+        color: var(--mist);
+      }
+      .frame .bar .dots {
+        display: flex;
+        gap: 8px;
+      }
+      .frame .bar .dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1px solid var(--line-strong);
+        display: block;
+      }
+      .body {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 52px;
+        bottom: 0;
+      }
+      .formview {
+        position: absolute;
+        inset: 0;
+        padding: 40px 48px;
+      }
+      .main {
+        position: absolute;
+        left: 48px;
+        top: 40px;
+        width: 960px;
+      }
+      .rail {
+        position: relative;
+        height: 1px;
+        background: var(--line-strong);
+      }
+      .rail .nd {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 240px;
+        height: 1px;
+      }
+      .rail .nd i {
+        position: absolute;
+        left: 0;
+        top: -5px;
+        width: 1px;
+        height: 11px;
+        background: var(--term);
+        display: block;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 14px;
+      }
+      .steps div {
+        font-size: 14px;
+        color: var(--dust);
+      }
+      .steps div span {
+        display: block;
+        margin-top: 4px;
+        font-size: 13px;
+      }
+      .stage {
+        position: relative;
+        margin-top: 40px;
+        height: 620px;
+      }
+      .step {
+        position: absolute;
+        inset: 0;
+      }
+      .opt {
+        position: relative;
+        background: var(--hull);
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 24px 28px;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .opt .bar2 {
+        position: absolute;
+        left: -1px;
+        top: -1px;
+        bottom: -1px;
+        width: 3px;
+        background: var(--term);
+        transform-origin: 50% 0;
+      }
+      .opt .t {
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+        font-weight: 300;
+        font-size: 40px;
+        color: var(--bone);
+        line-height: 1.1;
+      }
+      .opt .s {
+        display: block;
+        margin-top: 8px;
+        font-size: 15px;
+        color: var(--mist);
+      }
+      .opt .tag {
+        font-size: 15px;
+        color: var(--term);
+        display: block;
+        text-align: right;
+        margin-top: 12px;
+      }
+      .opt .px {
+        font-size: 28px;
+        color: var(--bone);
+        display: block;
+        text-align: right;
+        letter-spacing: 0;
+      }
+      .opt .ln2 {
+        display: block;
+        margin-top: 10px;
+        font-size: 20px;
+        color: var(--mist);
+        font-family: var(--sans);
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+      .pips {
+        display: flex;
+        gap: 4px;
+        justify-content: flex-end;
+      }
+      .pip {
+        width: 14px;
+        height: 6px;
+        border: 1px solid var(--bone);
+        background: var(--bone);
+        display: block;
+      }
+      .win-ic {
+        width: 56px;
+        height: 56px;
+        margin-right: 24px;
+        flex: none;
+      }
+      .fld {
+        position: relative;
+        margin-bottom: 30px;
+      }
+      .fld label {
+        display: block;
+        font-size: 14px;
+        color: var(--mist);
+        margin-bottom: 10px;
+      }
+      .fld .ctl {
+        position: relative;
+        height: 64px;
+        background: var(--hull);
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        font-size: 28px;
+        color: var(--bone);
+        font-family: var(--sans);
+      }
+      .fld .ul {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--term);
+        transform-origin: 0 50%;
+      }
+      .row2 {
+        display: flex;
+        gap: 28px;
+      }
+      .row2 .fld {
+        flex: 1;
+      }
+      .chk {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 22px;
+        color: var(--bone);
+        margin-top: 8px;
+      }
+      .box {
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        position: relative;
+        flex: none;
+      }
+      .box i {
+        position: absolute;
+        inset: -1px;
+        background: var(--term);
+        display: block;
+        opacity: 0;
+      }
+      .aside {
+        position: absolute;
+        left: 1052px;
+        top: 40px;
+        width: 448px;
+        background: var(--deep);
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 32px;
+      }
+      .aside .r {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+        font-size: 14px;
+        color: var(--dust);
+      }
+      .aside .r span:last-child {
+        font-family: var(--sans);
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 20px;
+        color: var(--bone);
+        text-align: right;
+      }
+      .aside .tot {
+        border-top: 1px solid var(--line);
+        margin-top: 8px;
+        padding-top: 22px;
+      }
+      .aside .tot .v {
+        display: block;
+        margin-top: 10px;
+        font-size: 36px;
+        color: var(--bone);
+        letter-spacing: -0.01em;
+      }
+      .succ {
+        position: absolute;
+        left: 64px;
+        top: 52px;
+        width: 1400px;
+      }
+      .succ h2 {
+        font-family: var(--serif);
+        font-variation-settings: "opsz" 72;
+        font-weight: 300;
+        font-size: 84px;
+        letter-spacing: -0.015em;
+        line-height: 1.05;
+        margin-top: 28px;
+        color: var(--bone);
+      }
+      .succ .refk {
+        margin-top: 40px;
+        font-size: 16px;
+        color: var(--dust);
+      }
+      .succ .ref {
+        font-size: 76px;
+        letter-spacing: 0.04em;
+        color: var(--bone);
+        margin-top: 8px;
+        white-space: nowrap;
+        line-height: 1.1;
+      }
+      .succ .ref i {
+        font-style: normal;
+        display: inline-block;
+      }
+      .succ p {
+        font-size: 26px;
+        color: var(--mist);
+        margin-top: 22px;
+        line-height: 1.4;
+      }
+      .succ .clock {
+        margin-top: 36px;
+        font-size: 24px;
+        color: var(--term);
+      }
+      /* return */
+      #earth {
+        position: absolute;
+        left: 940px;
+        top: 150px;
+        width: 780px;
+        height: 780px;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: 0 0 60px 4px rgba(143, 179, 222, 0.28), 0 0 0 1px rgba(143, 179, 222, 0.35);
+      }
+      #earth img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2000px;
+        height: 780px;
+        object-fit: cover;
+        display: block;
+      }
+      #earth .sph {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 36% 34%,
+          rgba(5, 6, 8, 0.35) 0%,
+          rgba(5, 6, 8, 0.5) 40%,
+          rgba(5, 6, 8, 0.82) 78%,
+          rgba(5, 6, 8, 0.96) 100%
+        );
+      }
+      #earth .rim {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: inset 0 0 50px 4px rgba(143, 179, 222, 0.42);
+      }
+      /* end card */
+      #wm {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 320px;
+        text-align: center;
+        font-family: var(--sans);
+        font-weight: 300;
+        font-size: 112px;
+        letter-spacing: 0.3em;
+        padding-left: 0.3em;
+        color: var(--bone);
+      }
+      #url {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 560px;
+        text-align: center;
+        font-size: 44px;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: var(--bone);
+      }
+      #url span {
+        position: relative;
+        display: inline-block;
+        padding-bottom: 14px;
+      }
+      #url b {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--term);
+        display: block;
+        transform-origin: 0 50%;
+      }
+      #credit {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 940px;
+        text-align: center;
+        font-size: 20px;
+        letter-spacing: 0.04em;
+        text-transform: none;
+        color: var(--mist);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-width="1920"
+      data-height="1080"
+      data-duration="35"
+    >
+      <audio id="bed" src="assets/audio/mix.wav" data-start="0" data-duration="35" data-track-index="9" data-volume="1"></audio>
+
+      <!-- 1. HOOK 0-3.2 -->
+      <section id="s0" class="clip" data-start="0" data-duration="4.0" data-track-index="1">
+        <div class="inner" id="s0i">
+          <div class="stars" id="st0"></div>
+          <div id="hl"></div>
+          <div class="layer" id="s0c">
+            <div class="hud-top mono">
+              <span class="wm" id="s0lab">VEYRA ORBITAL</span>
+              <span id="s0tag">FIRST FLIGHTS · MARCH 2031</span>
+            </div>
+            <h1 id="h1" aria-label="Seven days above everything.">
+              <span class="ln"><span>Seven days</span></span>
+              <span class="ln l2"><span><em>above</em></span></span>
+              <span class="ln"><span>everything.</span></span>
+            </h1>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LAUNCH 3-9 -->
+      <section id="s1" class="clip" data-start="3.0" data-duration="7.2" data-track-index="2">
+        <div class="inner" id="s1i">
+          <div class="plate"><img id="s1img" src="assets/art/sunglint.jpg" alt="" /></div>
+          <div class="shade" style="background: linear-gradient(180deg, rgba(5,6,8,.62) 0%, rgba(5,6,8,.5) 45%, rgba(5,6,8,.82) 100%)"></div>
+          <div class="layer" id="s1c">
+            <div class="hud-top mono"><span class="wm">VEYRA ORBITAL</span><span id="s1ch">CHAPTER 01/04</span></div>
+            <div class="poster" style="top: 330px; font-size: 440px">
+              <div class="w-out" id="s1out">Launch.</div>
+              <div class="w-fill" id="s1fill">Launch.</div>
+            </div>
+            <div class="body-line" id="s1body" style="top: 780px">Eight and a half minutes.<br />Then silence.</div>
+            <div class="readout mono" id="s1r1" style="left: 96px; top: 940px"><span class="k">T+</span><span class="v" id="tclk">00:00:00</span></div>
+            <div class="readout mono" id="s1r2" style="left: 560px; top: 940px"><span class="k">ALT</span><span class="v"><span id="alt1">000</span><small>KM</small></span></div>
+            <div class="readout mono" id="s1r3" style="left: 960px; top: 940px"><span class="k">VEL</span><span class="v"><span id="vel1">0.00</span><small>KM/S</small></span></div>
+            <div class="ruler mono" id="ruler1"><div class="needle" id="nd1"><b></b><span id="ndl1">0 KM</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ORBIT 9-15 -->
+      <section id="s2" class="clip" data-start="9.0" data-duration="7.0" data-track-index="3">
+        <div class="inner" id="s2i">
+          <div class="plate"><img id="s2img" src="assets/art/sunrise-limb.jpg" alt="" /></div>
+          <div class="shade" style="background: linear-gradient(180deg, rgba(5,6,8,.55) 0%, rgba(5,6,8,.35) 40%, rgba(5,6,8,.78) 100%)"></div>
+          <svg id="cap" width="520" height="228" viewBox="0 0 360 158" style="position:absolute;left:0;top:300px" aria-hidden="true">
+            <g fill="#07080b" stroke="rgba(236,230,218,.5)" stroke-width="1.3" stroke-linejoin="round">
+              <path d="M160 58 L190 48 L190 112 L160 102 Z" />
+              <rect x="190" y="48" width="100" height="64" rx="3" />
+              <path d="M290 48 L290 112 L346 98 Q372 80 346 62 Z" />
+              <rect x="206" y="14" width="70" height="26" />
+              <rect x="206" y="118" width="70" height="26" />
+              <path d="M240 40 L240 48 M240 112 L240 118" fill="none" />
+            </g>
+          </svg>
+          <div class="layer" id="s2c">
+            <div class="hud-top mono"><span class="wm">VEYRA ORBITAL</span><span>CHAPTER 02/04</span></div>
+            <div class="poster" style="top: 560px; font-size: 400px">
+              <span class="ln" style="padding-right:.1em"><span class="w-fill" id="s2w" style="position:static;display:block">Orbit.</span></span>
+            </div>
+            <div class="body-line" id="s2body" style="top: 890px; font-size: 34px">A private station, 408 km up.<br />Sixteen sunrises a day.</div>
+            <div class="readout mono" id="s2r1" style="left: 1100px; top: 640px"><span class="k">ALT</span><span class="v"><span id="alt2">338</span><small>KM</small></span></div>
+            <div class="readout mono" id="s2r2" style="left: 1100px; top: 760px"><span class="k">VEL</span><span class="v">7.66<small>KM/S</small></span></div>
+            <div class="readout mono" id="s2r3" style="left: 1100px; top: 880px"><span class="k">ORBIT</span><span class="v">92<small>MIN</small></span></div>
+            <div class="ruler mono" id="ruler2"><div class="needle" id="nd2"><b></b><span id="ndl2">338 KM</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. STATION 15-21 -->
+      <section id="s3" class="clip" data-start="15.0" data-duration="7.0" data-track-index="4">
+        <div class="inner" id="s3i">
+          <div class="plate"><img id="s3img" src="assets/art/earth-limb.jpg" alt="" /></div>
+          <div class="shade" style="background: linear-gradient(180deg, rgba(5,6,8,.25) 0%, rgba(5,6,8,.3) 50%, rgba(5,6,8,.85) 100%)"></div>
+          <svg id="stn" width="900" height="234" viewBox="0 0 1000 260" style="position:absolute;left:80px;top:140px" aria-hidden="true">
+            <g fill="#07080b" stroke="rgba(236,230,218,.5)" stroke-width="1.6" stroke-linejoin="round">
+              <rect x="100" y="124" width="800" height="12" />
+              <rect x="130" y="24" width="150" height="76" /><rect x="130" y="160" width="150" height="76" />
+              <rect x="720" y="24" width="150" height="76" /><rect x="720" y="160" width="150" height="76" />
+              <rect x="290" y="108" width="40" height="44" /><rect x="670" y="108" width="40" height="44" />
+              <rect x="372" y="92" width="256" height="76" rx="12" />
+              <rect x="478" y="30" width="44" height="200" rx="6" />
+              <circle cx="500" cy="130" r="36" />
+              <path d="M520 214 Q560 236 600 214 L590 200 L530 200 Z" />
+            </g>
+          </svg>
+          <div class="layer" id="s3c">
+            <div class="hud-top mono"><span class="wm">VEYRA ORBITAL</span><span>CHAPTER 03/04</span></div>
+            <div class="poster" style="top: 490px; font-size: 270px">
+              <span class="ln" style="padding-right:.1em"><span class="w-fill" id="s3w" style="position:static;display:block">Station.</span></span>
+            </div>
+            <div class="body-line" id="s3body" style="top: 780px; font-size: 34px; width: 840px">Twelve guests. Nine crew.<br />One very large window.</div>
+            <div class="cards" id="cards">
+              <div class="card" id="c1"><div class="rule"></div><div class="win"><img src="assets/art/window-porthole.jpg" alt="" /></div><div class="tg mono">&nbsp;</div><h3>Horizon</h3><div class="su mono">Horizon Cabin · 1 guest</div><span class="pr mono">VC 2,450,000</span><div class="pc mono">Per cabin</div><div class="nt">Fall asleep over the Pacific.</div><div class="nt2 mono">7 nights in orbit</div></div>
+              <div class="card" id="c2"><div class="rule" id="c2rule"></div><div class="win"><img src="assets/art/window-wall.jpg" alt="" /></div><div class="tg mono">Most chosen</div><h3>Meridian</h3><div class="su mono">Meridian Suite · 1 to 2 guests</div><span class="pr mono">VC 3,800,000</span><div class="pc mono">Per cabin</div><div class="nt">Room for two, and for the view.</div><div class="nt2 mono">7 nights in orbit</div></div>
+              <div class="card" id="c3"><div class="rule"></div><div class="win"><img src="assets/art/window-dome.jpg" alt="" /></div><div class="tg mono">&nbsp;</div><h3>Zenith</h3><div class="su mono">Zenith Suite · 1 to 2 guests</div><span class="pr mono">VC 6,200,000</span><div class="pc mono">Per cabin</div><div class="nt">The whole planet, framed.</div><div class="nt2 mono">7 nights in orbit</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RESERVE 21-27 -->
+      <section id="s4" class="clip" data-start="21.0" data-duration="8.0" data-track-index="5">
+        <div class="inner" id="s4i">
+          <div class="plate"><img id="s4img" src="assets/art/night-earth.jpg" alt="" style="opacity:.5" /></div>
+          <div class="shade" style="background: rgba(5,6,8,.78)"></div>
+          <div class="layer" id="s4c">
+            <div class="frame" id="frame">
+              <div class="bar mono"><span class="dots"><i></i><i></i><i></i></span><span style="text-transform:none;letter-spacing:.02em">veyra-orbital.pages.dev/reserve</span><span>RESERVE A SEAT</span></div>
+              <div class="body">
+                <div class="formview" id="fv">
+                  <div class="main">
+                    <div class="rail"><div class="nd" id="nd"><i></i></div></div>
+                    <div class="steps mono">
+                      <div id="sl1">01 DEPARTURE<span>0 KM</span></div>
+                      <div id="sl2">02 CABIN<span>100 KM</span></div>
+                      <div id="sl3">03 GUESTS<span>250 KM</span></div>
+                      <div id="sl4">04 REVIEW<span>408 KM</span></div>
+                    </div>
+                    <div class="stage">
+                      <div class="step" id="st1">
+                        <div class="opt" id="o1"><i class="bar2"></i><div><span class="t">14 Mar 2031</span><span class="s mono">VO-31-03 · 7 nights</span></div><div><div class="pips" id="pp1"></div><span class="tag mono" id="sel1" style="opacity:0">Selected</span></div></div>
+                        <div class="opt"><div><span class="t">20 Jun 2031</span><span class="s mono">VO-31-06 · 7 nights</span></div><div><div class="pips" id="pp2"></div><span class="tag mono" style="opacity:0">Selected</span></div></div>
+                        <div class="opt"><div><span class="t">12 Sep 2031</span><span class="s mono">VO-31-09 · 7 nights</span></div><div><div class="pips" id="pp3"></div><span class="tag mono" style="opacity:0">Selected</span></div></div>
+                      </div>
+                      <div class="step" id="st2">
+                        <div class="opt" style="align-items:center"><div style="display:flex;align-items:center"><svg class="win-ic" viewBox="0 0 40 40"><path d="M20 6a14 14 0 1 0 0.01 0z" fill="none" stroke="#ece6da" stroke-width="1.2" opacity=".6"/></svg><div><span class="t">Horizon</span><span class="ln2">A private cabin with a single window onto the limb.</span></div></div><span class="px mono">VC 2,450,000</span></div>
+                        <div class="opt" id="o2" style="align-items:center"><i class="bar2" id="bar2"></i><div style="display:flex;align-items:center"><svg class="win-ic" viewBox="0 0 40 40"><path d="M6 6h28v28H6z" fill="none" stroke="#ece6da" stroke-width="1.2"/></svg><div><span class="t">Meridian</span><span class="ln2">Room for two, with a wide window and a quiet corner.</span></div></div><div><span class="px mono">VC 3,800,000</span><span class="tag mono" id="sel2" style="opacity:0">Selected</span></div></div>
+                        <div class="opt" style="align-items:center"><div style="display:flex;align-items:center"><svg class="win-ic" viewBox="0 0 40 40"><path d="M6 34V20a14 14 0 0 1 28 0v14z" fill="none" stroke="#ece6da" stroke-width="1.2" opacity=".6"/></svg><div><span class="t">Zenith</span><span class="ln2">The largest cabin on the station, facing the sunrise.</span></div></div><span class="px mono">VC 6,200,000</span></div>
+                      </div>
+                      <div class="step" id="st3">
+                        <div class="row2">
+                          <div class="fld"><label class="mono">First name</label><div class="ctl"><span id="f1"></span><i class="ul" id="u1"></i></div></div>
+                          <div class="fld"><label class="mono">Last name</label><div class="ctl"><span id="f2"></span><i class="ul" id="u2"></i></div></div>
+                        </div>
+                        <div class="fld"><label class="mono">Email</label><div class="ctl"><span id="f3"></span><i class="ul" id="u3"></i></div></div>
+                        <div class="chk"><span class="box"><i id="ck"></i></span>I accept the terms of reservation.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="aside" id="aside">
+                    <p class="mono" style="font-size:15px;color:var(--mist);margin-bottom:20px">Your seat</p>
+                    <div class="r mono"><span>Departure</span><span id="sd" style="opacity:0">14 Mar 2031 · VO-31-03</span></div>
+                    <div class="r mono"><span>Cabin</span><span id="sc" style="opacity:0">Meridian</span></div>
+                    <div class="r mono"><span>Guests</span><span id="sg" style="opacity:0">1</span></div>
+                    <div class="tot"><p class="mono" style="font-size:14px;color:var(--dust)">Total</p><span class="v mono" id="stot">VC —</span></div>
+                  </div>
+                </div>
+                <div class="succ" id="succ">
+                  <svg width="80" height="80" viewBox="0 0 56 56" aria-hidden="true"><circle id="ring" cx="28" cy="28" r="26" fill="none" stroke="#e8a65e" stroke-width="1" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" /><path id="tick" d="M18 29l7 7 13-14" fill="none" stroke="#e8a65e" stroke-width="1.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" /></svg>
+                  <h2 id="sh">Your seat is held.</h2>
+                  <p class="refk mono" id="srk">Reference</p>
+                  <div class="ref mono" id="sref"></div>
+                  <p id="sp1">Meridian, 14 Mar 2031 · VO-31-03 · 1 guest</p>
+                  <p id="sp2" style="margin-top:8px">A specialist will contact you within two working days.</p>
+                  <p class="clock mono" id="sclk">T− 4Y 100D</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. RETURN 27-32 -->
+      <section id="s5" class="clip" data-start="28.0" data-duration="5.6" data-track-index="6">
+        <div class="inner" id="s5i">
+          <div class="stars" id="st5"></div>
+          <div id="earth"><img id="eimg" src="assets/art/ocean-clouds.jpg" alt="" /><div class="sph"></div><div class="rim"></div></div>
+          <div class="layer" id="s5c">
+            <div class="hud-top mono"><span class="wm">VEYRA ORBITAL</span><span>CHAPTER 04/04</span></div>
+            <div class="poster" style="top: 380px; font-size: 330px">
+              <span class="ln" style="padding-right:.1em"><span class="w-fill" id="s5w" style="position:static;display:block">Return.</span></span>
+            </div>
+            <div class="body-line" id="s5body" style="top: 700px; font-size: 38px; width: 760px">Splashdown off Baja.<br />Everything looks different after.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. END CARD 32-35 -->
+      <section id="s6" class="clip" data-start="32.6" data-duration="2.4" data-track-index="7">
+        <div class="inner" id="s6i">
+          <div class="stars" id="st6"></div>
+          <div class="layer" id="s6c">
+            <div id="wm">VEYRA ORBITAL</div>
+            <div id="url" class="mono"><span id="urlt">veyra-orbital.pages.dev<b id="ul"></b></span></div>
+            <div id="credit" class="mono">Imagery: NASA (public domain). Fictional company; made for a test task.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // cubic-bezier(0.22, 1, 0.36, 1) as a GSAP ease function (seek-safe, no plugin)
+      function bez(x1, y1, x2, y2) {
+        return function (t) {
+          if (t <= 0 || t >= 1) return t;
+          var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+          var cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+          var u = t;
+          for (var i = 0; i < 10; i++) {
+            var x = ((ax * u + bx) * u + cx) * u - t;
+            var dx = (3 * ax * u + 2 * bx) * u + cx;
+            if (Math.abs(x) < 1e-6 || Math.abs(dx) < 1e-6) break;
+            u -= x / dx;
+          }
+          return ((ay * u + by) * u + cy) * u;
+        };
+      }
+      var E = bez(0.22, 1, 0.36, 1);
+      function prng(seed) {
+        return function () {
+          seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+          var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function stars(id, n, seed, top, bottom) {
+        var r = prng(seed), el = document.getElementById(id), h = "";
+        for (var i = 0; i < n; i++) {
+          var s = r() < 0.12 ? 2.4 : r() < 0.4 ? 1.6 : 1;
+          h += '<i style="left:' + (r() * 1920).toFixed(1) + "px;top:" + (top + r() * (bottom - top)).toFixed(1) + "px;width:" + s + "px;height:" + s + "px;opacity:" + (0.25 + r() * 0.6).toFixed(2) + '"></i>';
+        }
+        el.innerHTML = h;
+      }
+      stars("st0", 170, 11, 0, 1080);
+      stars("st5", 120, 23, 0, 1080);
+      stars("st6", 150, 37, 0, 1080);
+
+      // altitude rulers: y(alt) = 640 * (1 - alt / 410)
+      function yAlt(a) { return 640 * (1 - a / 410); }
+      function ruler(id) {
+        var h = "";
+        for (var a = 0; a <= 400; a += 10) {
+          var major = a % 100 === 0;
+          h += '<div class="tk" style="top:' + yAlt(a).toFixed(1) + "px;width:" + (major ? 44 : 20) + "px;opacity:" + (major ? 0.9 : 0.5) + '"></div>';
+          if (major) h += '<div class="lb" style="top:' + yAlt(a).toFixed(1) + 'px">' + a + " KM</div>";
+        }
+        document.getElementById(id).insertAdjacentHTML("afterbegin", h);
+      }
+      ruler("ruler1"); ruler("ruler2");
+      ["pp1", "pp2", "pp3"].forEach(function (id) {
+        var h = ""; for (var i = 0; i < 7; i++) h += '<i class="pip"></i>';
+        document.getElementById(id).innerHTML = h;
+      });
+      // confirmation reference, one glyph per span
+      (function () {
+        var ref = "VO-31-7K2Q9M", h = "";
+        for (var i = 0; i < ref.length; i++) h += "<i>" + ref[i] + "</i>";
+        document.getElementById("sref").innerHTML = h;
+      })();
+
+      var tl = gsap.timeline({ paused: true });
+      function rise(sel, at, dur) {
+        tl.fromTo(sel, { yPercent: 112 }, { yPercent: 0, duration: dur || 1.1, ease: E }, at);
+      }
+      function fade(sel, at, dur, to) {
+        tl.fromTo(sel, { opacity: 0 }, { opacity: to == null ? 1 : to, duration: dur || 0.8, ease: "sine.inOut" }, at);
+      }
+      function up(sel, at, dur, dy) {
+        tl.fromTo(sel, { opacity: 0, y: dy || 24 }, { opacity: 1, y: 0, duration: dur || 1.0, ease: E }, at);
+      }
+      function out(sel, at, dur) {
+        tl.to(sel, { opacity: 0, duration: dur || 0.7, ease: "sine.inOut" }, at);
+      }
+      function counter(fn, at, dur, ease) {
+        var p = { v: 0 };
+        tl.to(p, { v: 1, duration: dur, ease: ease || "sine.inOut", onUpdate: function () { fn(p.v); } }, at);
+      }
+      var pad = function (n, w) { n = String(n); while (n.length < w) n = "0" + n; return n; };
+
+      // ---------- 1 HOOK ----------
+      fade("#st0", 0.4, 1.6);
+      tl.fromTo("#hl", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: E }, 0.15);
+      fade("#s0lab", 0.6, 0.8);
+      fade("#s0tag", 0.9, 0.8);
+      tl.fromTo("#h1 .ln > span", { yPercent: 112 }, { yPercent: 0, duration: 1.1, ease: E, stagger: 0.12 }, 0.8);
+      out("#s0c", 3.1, 0.7);
+
+      // ---------- 2 LAUNCH ----------
+      tl.fromTo("#s1i", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "sine.inOut" }, 3.0);
+      tl.fromTo("#s1img", { scale: 1.0 }, { scale: 1.12, duration: 7.2, ease: "none" }, 3.0);
+      fade("#s1c > .hud-top", 3.5, 0.8);
+      up("#s1out", 3.5, 1.3, 50);
+      tl.fromTo("#s1fill", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 2.4, ease: E }, 4.1);
+      up("#s1body", 5.4, 1.0, 20);
+      fade("#s1r1", 4.0, 0.8); fade("#s1r2", 4.15, 0.8); fade("#s1r3", 4.3, 0.8);
+      fade("#ruler1", 3.8, 1.0);
+      tl.fromTo("#nd1", { y: yAlt(0) }, { y: yAlt(338), duration: 4.4, ease: "sine.inOut" }, 4.0);
+      counter(function (v) {
+        var s = Math.round(v * 510);
+        document.getElementById("tclk").textContent = "00:" + pad(Math.floor(s / 60), 2) + ":" + pad(s % 60, 2);
+        var a = Math.round(v * 338);
+        document.getElementById("alt1").textContent = pad(a, 3);
+        document.getElementById("vel1").textContent = (v * 7.66).toFixed(2);
+        document.getElementById("ndl1").textContent = a + " KM";
+      }, 4.0, 4.4);
+      out("#s1c", 8.9, 0.7);
+
+      // ---------- 3 ORBIT ----------
+      tl.fromTo("#s2i", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "sine.inOut" }, 9.0);
+      tl.fromTo("#s2img", { scale: 1.0, x: 0 }, { scale: 1.09, x: -30, duration: 7.0, ease: "none" }, 9.0);
+      fade("#s2c > .hud-top", 9.8, 0.8);
+      rise("#s2w", 9.9, 1.2);
+      tl.fromTo("#cap", { x: -560, y: 0, rotation: -2 }, { x: 2000, y: 40, rotation: 1.5, duration: 6.0, ease: "sine.inOut" }, 9.6);
+      fade("#ruler2", 9.9, 1.0);
+      tl.fromTo("#nd2", { y: yAlt(338) }, { y: yAlt(408), duration: 1.8, ease: "sine.inOut" }, 10.2);
+      counter(function (v) {
+        var a = Math.round(338 + v * 70);
+        document.getElementById("alt2").textContent = a;
+        document.getElementById("ndl2").textContent = a + " KM";
+      }, 10.2, 1.8);
+      fade("#s2r1", 10.3, 0.8); fade("#s2r2", 10.5, 0.8); fade("#s2r3", 10.7, 0.8);
+      up("#s2body", 10.8, 1.0, 20);
+      out("#s2c", 14.9, 0.7);
+
+      // ---------- 4 STATION ----------
+      tl.fromTo("#s3i", { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "sine.inOut" }, 15.0);
+      tl.fromTo("#s3img", { scale: 1.0 }, { scale: 1.08, duration: 7.0, ease: "none" }, 15.0);
+      fade("#s3c > .hud-top", 15.6, 0.8);
+      tl.fromTo("#stn", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 1.4, ease: E }, 15.4);
+      tl.to("#stn", { x: 50, duration: 5.6, ease: "none" }, 16.8);
+      rise("#s3w", 15.5, 1.2);
+      up("#s3body", 16.2, 0.9, 20);
+      [["#c1", 17.4], ["#c2", 18.2], ["#c3", 19.0]].forEach(function (c) {
+        tl.fromTo(c[0], { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, c[1]);
+      });
+      tl.fromTo("#c2rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: E }, 18.5);
+      out("#s3c", 20.9, 0.7);
+
+      // ---------- 5 RESERVE ----------
+      tl.fromTo("#s4i", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "sine.inOut" }, 21.0);
+      up("#frame", 21.2, 0.9, 30);
+      fade("#st1", 21.5, 0.6);
+      tl.fromTo("#o1 .bar2", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: E }, 22.2);
+      tl.fromTo("#sel1", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 22.2);
+      tl.fromTo("#sd", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 22.25);
+      tl.fromTo("#sl1", { color: "#e8a65e" }, { color: "#ece6da", duration: 0.4 }, 23.0);
+      out("#st1", 23.0, 0.3);
+      tl.to("#nd", { x: 240, duration: 0.7, ease: E }, 23.0);
+      tl.fromTo("#sl2", { color: "#8a857b" }, { color: "#e8a65e", duration: 0.3 }, 23.2);
+      fade("#st2", 23.2, 0.4);
+      tl.fromTo("#bar2", { scaleY: 0 }, { scaleY: 1, duration: 0.6, ease: E }, 23.9);
+      tl.fromTo("#sel2", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 23.9);
+      tl.fromTo("#sc", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 23.95);
+      tl.fromTo("#stot", { opacity: 0.35 }, { opacity: 1, duration: 0.5 }, 23.95);
+      counter(function (v) {
+        document.getElementById("stot").textContent = v > 0 ? "VC 3,800,000" : "VC —";
+      }, 23.95, 0.01, "none");
+      out("#st2", 24.6, 0.3);
+      tl.fromTo("#sl2", { color: "#e8a65e" }, { color: "#ece6da", duration: 0.4 }, 24.6);
+      tl.to("#nd", { x: 480, duration: 0.7, ease: E }, 24.6);
+      tl.fromTo("#sl3", { color: "#8a857b" }, { color: "#e8a65e", duration: 0.3 }, 24.8);
+      fade("#st3", 24.8, 0.4);
+      ["u1", "u2", "u3"].forEach(function (u, i) {
+        tl.fromTo("#" + u, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: E }, 25.0 + i * 0.35);
+      });
+      function typer(id, text, at, dur) {
+        var p = { v: 0 };
+        tl.to(p, { v: 1, duration: dur, ease: "none", onUpdate: function () { document.getElementById(id).textContent = text.slice(0, Math.round(p.v * text.length)); } }, at);
+      }
+      typer("f1", "Ada", 25.0, 0.3); typer("f2", "Lind", 25.35, 0.3); typer("f3", "ada@lind.se", 25.7, 0.55);
+      tl.fromTo("#sg", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 25.0);
+      tl.fromTo("#ck", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 26.3);
+      out("#fv", 26.7, 0.4);
+      tl.to("#nd", { x: 720, duration: 0.4, ease: E }, 26.65);
+      tl.fromTo("#ring", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: E }, 26.9);
+      tl.fromTo("#tick", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: E }, 27.3);
+      fade("#succ", 26.9, 0.3);
+      up("#sh", 27.0, 0.8, 24);
+      fade("#srk", 27.2, 0.5);
+      tl.fromTo("#sref i", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: E, stagger: 0.05 }, 27.3);
+      up("#sp1", 27.8, 0.5, 12);
+      up("#sp2", 27.95, 0.5, 12);
+      up("#sclk", 28.1, 0.5, 12);
+      out("#s4c", 28.7, 0.3);
+
+      // ---------- 6 RETURN ----------
+      tl.fromTo("#s5i", { opacity: 0 }, { opacity: 1, duration: 1.0, ease: "sine.inOut" }, 28.0);
+      fade("#st5", 28.2, 1.0);
+      fade("#s5c > .hud-top", 28.9, 0.8);
+      tl.fromTo("#earth", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1.8, ease: E }, 28.4);
+      tl.fromTo("#eimg", { x: 0 }, { x: -520, duration: 4.6, ease: "none" }, 28.4);
+      rise("#s5w", 29.0, 1.2);
+      up("#s5body", 29.7, 0.9, 20);
+      out("#s5c", 32.3, 0.5);
+      tl.to("#earth", { opacity: 0, duration: 0.7, ease: "sine.inOut" }, 32.3);
+
+      // ---------- 7 END CARD ----------
+      tl.fromTo("#s6i", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "sine.inOut" }, 32.6);
+      fade("#st6", 32.7, 1.0);
+      up("#wm", 32.8, 1.1, 30);
+      up("#url", 33.2, 0.8, 16);
+      tl.fromTo("#ul", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: E }, 33.6);
+      fade("#credit", 33.8, 0.7);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

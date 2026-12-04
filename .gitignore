@@ -20,3 +20,10 @@ apps/web/art-src/masters/
 playwright-report/
 test-results/
 *.log
+
+# Promo video: keep the sources, not the generated media or tool caches
+docs/video/composition/.hyperframes/
+docs/video/composition/assets/audio/
+docs/video/composition/assets/art/
+docs/video/*.mp4
+docs/video/*.jpg
