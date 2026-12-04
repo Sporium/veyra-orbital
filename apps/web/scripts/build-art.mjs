@@ -161,8 +161,94 @@ async function textures() {
   }
 }
 
+/**
+ * Static render of the Earth scene (orthographic, day/night blend, warm terminator, atmosphere rim).
+ * Same look as the live scene; used for reduced motion, no WebGL, low GPU tier and Save-Data.
+ */
+async function earthFallback() {
+  const load = async (f) => {
+    const { data, info } = await sharp(path.join(masters, f))
+      .resize(2048, 1024)
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return { data, w: info.width, h: info.height };
+  };
+  const day = await load('blue-marble-3840.jpg');
+  const night = await load('black-marble-3840.jpg');
+  const N = 1600;
+  const R = 0.78 * (N / 2);
+  const out = Buffer.alloc(N * N * 3);
+  const bg = hex('#050608').map((v) => v * 255);
+  const sun = [-0.62, 0.34, 0.71];
+  const sl = Math.hypot(...sun);
+  for (let i = 0; i < 3; i++) sun[i] /= sl;
+  const tilt = 0.35; // view from slightly north
+  const lon0 = (-20 * Math.PI) / 180;
+  const samp = (t, u, v) => {
+    const x = Math.min(t.w - 1, Math.max(0, Math.floor(u * t.w)));
+    const y = Math.min(t.h - 1, Math.max(0, Math.floor(v * t.h)));
+    const k = (y * t.w + x) * 3;
+    return [t.data[k] / 255, t.data[k + 1] / 255, t.data[k + 2] / 255];
+  };
+  const term = hex('#E8A65E');
+  const atm = hex('#8FB3DE');
+  for (let py = 0; py < N; py++) {
+    for (let px = 0; px < N; px++) {
+      const x = (px - N / 2) / R;
+      const y = -(py - N / 2) / R;
+      const r2 = x * x + y * y;
+      let c = bg.map((v) => v / 255);
+      if (r2 <= 1) {
+        const z = Math.sqrt(1 - r2);
+        // rotate by tilt around x
+        const yy = y * Math.cos(tilt) + z * Math.sin(tilt);
+        const zz = -y * Math.sin(tilt) + z * Math.cos(tilt);
+        const lat = Math.asin(yy);
+        const lon = Math.atan2(x, zz) + lon0;
+        const u = (((lon / (2 * Math.PI)) % 1) + 1.5) % 1;
+        const v = 0.5 - lat / Math.PI;
+        const d = samp(day, u, v);
+        const n = samp(night, u, v);
+        const ndl = x * sun[0] + y * sun[1] + z * sun[2];
+        const m = smooth(-0.12, 0.22, ndl);
+        const band = Math.exp(-Math.pow((ndl - 0.02) / 0.07, 2));
+        const lit = Math.max(0.0, ndl);
+        c = c.map((_, k) => {
+          const dayC = d[k] * (0.25 + 0.95 * lit);
+          const nightC = n[k] * 1.6 + 0.012;
+          let v2 = mix(nightC, dayC, m);
+          v2 = mix(v2, term[k] * 0.9, 0.28 * band);
+          const fres = Math.pow(1 - z, 3);
+          v2 = mix(v2, atm[k], 0.55 * fres * (0.35 + m));
+          return v2;
+        });
+      } else {
+        const rr = Math.sqrt(r2);
+        const glow = Math.exp(-(rr - 1) * 14) * 0.5;
+        const side = Math.max(0, x * sun[0] + y * sun[1]) * 0.7 + 0.3;
+        c = c.map((v2, k) => v2 + atm[k] * glow * side);
+      }
+      const o = (py * N + px) * 3;
+      out[o] = Math.min(255, Math.round(c[0] * 255));
+      out[o + 1] = Math.min(255, Math.round(c[1] * 255));
+      out[o + 2] = Math.min(255, Math.round(c[2] * 255));
+    }
+  }
+  mkdirSync(path.join(root, 'public/img'), { recursive: true });
+  for (const w of [1200, 600]) {
+    const img = sharp(out, { raw: { width: N, height: N, channels: 3 } }).resize(w, w);
+    const avif = await img.clone().avif({ quality: 55, effort: 4 }).toBuffer();
+    const webp = await img.clone().webp({ quality: 80 }).toBuffer();
+    writeFileSync(path.join(root, `public/img/earth-fallback-${w}.avif`), avif);
+    writeFileSync(path.join(root, `public/img/earth-fallback-${w}.webp`), webp);
+    console.log(`earth-fallback-${w}`, `${kb(avif.length)}K avif`, `${kb(webp.length)}K webp`);
+  }
+}
+
 async function main() {
   if (process.argv.includes('--textures')) return textures();
+  if (process.argv.includes('--earth-fallback')) return earthFallback();
   mkdirSync(outDir, { recursive: true });
   const manifest = path.join(root, 'src/content/art.generated.json');
   const art = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).art : {};
