@@ -387,6 +387,11 @@ html[data-handoff] .ro {
   font-optical-sizing: auto;
   text-wrap: nowrap;
 }
+@media (max-width: 1023px) {
+  .hero__h1 {
+    font-size: clamp(3.5rem, 15.5vw, 9rem);
+  }
+}
 .hl {
   display: block;
   overflow: clip;
