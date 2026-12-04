@@ -2,7 +2,7 @@
  * Journey scroll controller (lazy chunk). One ScrollTrigger reports progress of the sticky
  * section; a damped value follows it on the shared ticker and each change is written with
  * applyFrame plus the HUD, poster words and copy. Flood fires once, forward only, at p = 0.32.
- * Mobile: native scroll, no skew, no weight scrub. Calm: no weight scrub, no skew.
+ * Mobile: native scroll, no skew. Calm: no skew. The weight axis is never scrubbed.
  */
 import { motionScope, ScrollTrigger } from '../../lib/gsap';
 import { damp } from '../../lib/motion';
@@ -28,7 +28,9 @@ export function mountJourney(section: HTMLElement): () => void {
       vel: q(section, '[data-j-hud="vel"]'),
       chapter: q(section, '[data-j-hud="chapter"]'),
     };
-    const weight = level === 'full' && desktop;
+    // Weight scrub is off: changing a variable-font axis on a ~400 px word re-lays-out and re-rasters
+    // the glyphs every frame, and on a real GPU that dropped tiles (black frames) during slow scrolls.
+    const weight = false;
     const skewOn = level === 'full' && desktop;
 
     let size = { w: stage.clientWidth, h: stage.clientHeight, mobile };
