@@ -1,0 +1,11 @@
+/* Shared flood element used by lib/fx/flood.ts (journey orbit, final CTA, success). */
+.flood--shared {
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 112%, rgb(246 217 176 / 0.8), transparent 70%),
+    radial-gradient(
+      ellipse 120% 80% at 50% 115%,
+      rgb(232 166 94 / 0.9),
+      rgb(184 116 58 / 0.45) 40%,
+      transparent 72%
+    );
+}

@@ -10,6 +10,7 @@
 import type { MotionLevel } from '../motion-level';
 import { mountCursor } from './cursor';
 import { mountMagnetic } from './magnetic';
+import { mountFlood } from './flood';
 import { mountScramble } from './scramble';
 
 export interface FxContext {
@@ -29,6 +30,7 @@ export interface FxModule {
 export const MODULES: readonly FxModule[] = [
   { name: 'cursor', levels: ['full'], desktopOnly: true, mount: mountCursor },
   { name: 'magnetic', levels: ['full'], desktopOnly: true, mount: mountMagnetic },
+  { name: 'flood', levels: ['full', 'calm'], desktopOnly: false, mount: mountFlood },
   { name: 'scramble', levels: ['full'], desktopOnly: true, mount: mountScramble },
 ];
 
