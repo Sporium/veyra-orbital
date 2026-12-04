@@ -1,0 +1,115 @@
+/*
+ * Landing <-> /reserve: the new page is revealed by a bottom-up clip wipe (800 ms, aperture) while
+ * the old page dims and sinks; a 1 px terminator hairline rides the clip edge. Back plays top-down.
+ * Only transform, opacity and clip-path animate. Calm = 200 ms crossfade. Reduced = no transition
+ * is started at all (route-transition.ts), so navigation is instant.
+ */
+::view-transition-group(root) {
+  animation-duration: 800ms;
+}
+::view-transition-old(root) {
+  animation: vt-old 800ms var(--ease-aperture) both;
+}
+::view-transition-new(root) {
+  animation: vt-wipe-up 800ms var(--ease-aperture) both;
+  mix-blend-mode: normal;
+}
+html[data-vt='back']::view-transition-new(root) {
+  animation-name: vt-wipe-down;
+}
+@keyframes vt-old {
+  to {
+    opacity: 0.4;
+    transform: translateY(-4vh);
+  }
+}
+@keyframes vt-wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes vt-wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The hairline exists (named) only while a transition runs, so names stay unique. */
+#vt-horizon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--color-terminator);
+  pointer-events: none;
+  display: none;
+}
+html[data-vt] #vt-horizon {
+  display: block;
+  view-transition-name: horizon-line;
+}
+::view-transition-old(horizon-line) {
+  display: none;
+}
+::view-transition-group(horizon-line) {
+  animation: vt-line-up 800ms var(--ease-aperture) both;
+}
+html[data-vt='back']::view-transition-group(horizon-line) {
+  animation-name: vt-line-down;
+}
+@keyframes vt-line-up {
+  from {
+    transform: translateY(100vh);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+@keyframes vt-line-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+/* Shared element: the clicked CTA morphs into the step header pill. */
+::view-transition-group(reserve-cta) {
+  animation-duration: 800ms;
+  animation-timing-function: var(--ease-orbit);
+}
+
+:root[data-motion='calm'] ::view-transition-group(root),
+:root[data-motion='calm'] ::view-transition-group(reserve-cta) {
+  animation-duration: 200ms;
+}
+:root[data-motion='calm'] ::view-transition-old(root) {
+  animation: vt-fade-out 200ms linear both;
+}
+:root[data-motion='calm'] ::view-transition-new(root) {
+  animation: vt-fade-in 200ms linear both;
+  clip-path: none;
+}
+:root[data-motion='calm'] #vt-horizon {
+  display: none;
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}

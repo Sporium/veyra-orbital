@@ -4,6 +4,7 @@ import { lazyWithRetry } from '../lib/lazy-with-retry';
 import { ROUTES } from '../content/site';
 import Landing from '../pages/Landing';
 import { Shell } from './Shell';
+import { withRouteTransition } from './route-transition';
 
 // The reserve flow is its own chunk (Motion, RHF, TanStack Query, zod live behind it).
 const ReservePage = lazyWithRetry(() => import('../features/reserve/ReservePage'));
@@ -23,4 +24,4 @@ export const routes: RouteObject[] = [
   },
 ];
 
-export const createRouter = () => createBrowserRouter(routes);
+export const createRouter = () => withRouteTransition(createBrowserRouter(routes));
