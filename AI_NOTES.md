@@ -1,34 +1,140 @@
 # AI notes
 
-Claude (Claude Code) is the main AI tool on this project. This file is grown while working, not written at the end.
+Claude (Claude Code) is the main AI tool on this project. Facts below come from `git log`, the review records under `docs/reviews/`, and test runs on 2026-12-04. Anything the repo cannot show is marked `TODO (human)`.
 
 ## How Claude was used
 
-Multi-agent "ship-crew" pipeline: a conductor, an architect (`docs/plan.md`), an adversarial debate on the plan before approval (record in `docs/reviews/`), parallel developer agents per area in git worktrees, then reviewer and visual QA using design skills, and a checker before "done".
+One human, one orchestrating Claude session (the "conductor"), and a crew of Claude subagents. The human gave direction and made decisions; Claude wrote the plan and the code. The pipeline:
 
-_TBD: which model did what, per area._
+1. **Architect plan.** An architect agent wrote `docs/plan.md` from the brief: API contract, transaction algorithm, DB schema, work units, hard checkpoints per hour, a ranked cut-list, a design system and a skill protocol.
+2. **Adversarial debate before approval.** 9 agents: 3 challengers and 3 defenders in round 1 (isolated from each other), 1 challenger and 1 defender in round 2, and 1 judge. They attacked three axes: approach, contract, correctness. The record is `docs/reviews/2026-12-02-plan-debate.md`; the plan was revised to v2 with a changelog before the human approved it. Concrete results are in "Where Claude got it wrong" (a).
+3. **Human approval and decisions.** Stack, hosting, currency and art-source questions were answered by the human (see the last section), then the clock started.
+4. **Developers per area, in git worktrees.** Separate developer agents for `packages/shared`, `apps/api`, web foundation, web landing (top and bottom halves), web reserve flow, and fix rounds. The worktree folders used were `api`, `fix-infra`, `fix-visual`, `web-bottom`, `web-foundation`, `web-reserve`, `web-top`. Per the plan each rebases onto main; the history is linear with no squash.
+5. **Independent code review** of the API and of the web, by agents that did not write the code.
+6. **QA and visual QA in a real browser** at 375, 768, 1440 and 1920, with both motion settings.
+7. **Fix rounds** for every review and QA finding, then a checker before "done".
 
-Every commit carries trailers:
+The design direction ("Quiet altitude", then the bolder "Horizon Scale" layer in `docs/design-v3.md`) was proposed by the architect after the human asked for a Lando Norris level of craft; the addendum states the reference is for craft only, not for any look.
 
-- `AI-Assist: claude | pair | hand`
-- `Skills: <skills invoked or none>`
+Every commit carries trailers `AI-Assist: claude | pair | hand` and `Skills: <skills invoked or none>`.
 
-Stats at the end: `git log --format='%(trailers:key=AI-Assist,valueonly)'`.
+### Numbers (Claude side)
+
+| What                             | Value                                                                                                            | Source                                                                                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commits                          | 188                                                                                                              | `git log --oneline \| wc -l`                                                                                                                       |
+| With `AI-Assist: claude`         | 180                                                                                                              | `git log --format='%(trailers:key=AI-Assist,valueonly)'`                                                                                           |
+| With no `AI-Assist` trailer      | 8                                                                                                                | the first docs commits (brief, plan, debate record, approval) made before the trailers rule                                                        |
+| With `AI-Assist: pair` or `hand` | 0                                                                                                                | same command                                                                                                                                       |
+| Commits by type                  | feat 97, fix 40, docs 14, chore 12, test 10, build 8, style 2, refactor 2, perf 2, ci 1                          | conventional prefixes                                                                                                                              |
+| Commits by scope                 | web 112, api 29, shared 18, art 5                                                                                | conventional scopes                                                                                                                                |
+| `Skills: none`                   | 113 of 188                                                                                                       | the rest name design or animation skills (impeccable, emil-design-eng, animate, choreograph, apple-design, frontend-design, animation-performance) |
+| Tests                            | 396 passing (shared 62, web 260, api 74) in 74 files                                                             | `docker compose up -d postgres && pnpm test`                                                                                                       |
+| Agents                           | 9 in the debate; 7 worktrees of developer and fix agents                                                         | exact total across developers, reviewers, QA and resumes: `TODO (human)` from the session log, it is not recorded in the repo                      |
+| Wall time                        | first commit 2026-12-02 21:12 (+02:00), clock start 21:55; latest commit at the time of writing 2026-12-04 16:07 | `git log` dates                                                                                                                                    |
+
+The git author on every commit is the human's git identity, because the agents committed through his configured git. The `AI-Assist` trailer, not the author field, says who wrote it.
 
 ## Key prompts
 
-_TBD: 3-5 prompts saved verbatim as they are used, plus `CLAUDE.md`._
+Quoted from the human's messages and from the conductor's briefs. Where the verbatim text is not in the repo, the entry says so; do not treat a paraphrase as a quote.
+
+### 1. The task (human, original, Ukrainian)
+
+> робимо тестове завдання ... гарний дорогий дизайн з анімаціями і плавною роботою
+
+Intent: do the NexaPay test task (`docs/BRIEF.md`), with an expensive-looking design, real animation, and smooth runtime. This one sentence set the priority order for the whole run: design and motion first, but without sacrificing frame rate. `TODO (human)`: paste the full original message from the session if you want the whole text here.
+
+### 2. The design bar (human, Ukrainian)
+
+> дизайн я хочу дуже класний, рівня сайта ландо норіса
+
+Intent: raise the bar from "premium and calm" to the craft level of landonorris.com. The architect turned this into `docs/design-v3.md` ("Horizon Scale"): poster-sized words, full-bleed sunrise light, precise mono instruments, a motion-level switch (`full`, `calm`, `reduced`), and an explicit rule not to copy any of its looks, assets or layouts.
+
+### 3. The architect brief (conductor to architect)
+
+Verbatim text: `TODO (human)`, paste from the session. What the brief demanded, as recorded in `docs/plan.md` and the debate record: a plan for the brief in `docs/BRIEF.md` within 72 h; NexaPay's own stack where it costs nothing; explicit API contract and transaction order; hard hour checkpoints; a ranked cut-list; the 45 design points treated as a design system with a mandatory skill protocol (each section names the skills a developer must invoke and the skills visual QA reviews with, recorded in the `Skills:` trailer); and an open list of human decisions instead of silent guesses (Q1 host, Q4 Earth source, Q6 art source, Q7 lost-response behaviour).
+
+### 4. The debate brief (conductor to challengers and defenders)
+
+Verbatim text: `TODO (human)`. The setup, visible in `docs/reviews/2026-12-02-plan-debate.md`: challengers attack the plan per axis; defenders answer without seeing the other defenders' work (the record states two isolated defenders "independently conceded the same weaknesses"); every point gets a verdict (upheld, narrowed, conceded, defender); a judge rules only on what is still contested; points that are not about the plan are dropped as inadmissible (0 were). The output must end with blocking actions, worthwhile actions, open human tradeoffs and "the one thing".
+
+### 5. A developer brief and the visual-QA brief (conductor to subagents)
+
+Verbatim text: `TODO (human)`. What both carried, from `docs/plan.md` (Design System, skill protocol): a developer agent owns one area only and invokes the listed skills before building a section; commits are small, one concern each, always building, no squash, with the two trailers; the API contract is implemented exactly as written and a wrong contract is reported, not silently changed. The visual-QA brief reviews each section at 375, 768, 1440 and 1920 with both motion settings in a real browser, and "a section is not done until the visual-qa pass has no blocking findings".
+
+`CLAUDE.md`: the repo does not contain one; the conventions above live in `docs/plan.md` and in the briefs.
 
 ## Where Claude got it wrong
 
-Append to the Log below in the same commit as the fix. Each entry: what Claude did, how it was detected, the fix, the lesson.
+Each item has evidence in `git log` or in `docs/reviews/`.
 
-_Already caught in the plan debate:_ v1 did the idempotency lookup only before `FOR UPDATE`, so a retry queued behind its own first attempt would get `CABIN_SOLD_OUT` instead of a replay. Also from v1: a `max-age=30` availability cache defeated the sold-out refetch, a 201 example priced per guest while inventory was per cabin, and an "LCP not delayed by JS" claim that was false.
+### (a) Plan v1 errors caught by the debate (before any code)
 
-### Log
+- **Retry got `CABIN_SOLD_OUT` instead of a replay.** v1 looked up the idempotency key only before the row lock. A retry queued behind its own first attempt would find the seat taken. Both defenders conceded independently. Fix: repeat the lookup after `FOR UPDATE`, re-read after rollback on 23505, plus a concurrency test (two parallel same-key requests on the last seat give 201 + 200). Now `apps/api/src/services/reservations.ts` lines 125 to 132 and `concurrency.test.ts`.
+- **Cacheable `/availability`.** `max-age=30` would defeat the refetch after a sold-out. Fix: `Cache-Control: no-store`, client fetch bypasses the HTTP cache, and the sold-out body carries fresh counts.
+- **No client IP source behind a proxy, and CORS hid `Retry-After`.** Rate limiting by IP behind Railway sees the proxy, and the browser could not read `Retry-After`. Fix: `TRUSTED_PROXY_HOPS` with a rightmost-entries resolver and a spoofing test (`lib/client-ip.ts`), CORS `exposeHeaders` and `retryAfterSeconds` in the 429 body.
+- **Contradictory pricing example.** The 201 example priced per guest while inventory was per cabin. Fix: named units (`cabinsTotal`, `cabinsRemaining`, `pricePerCabinMinor`), one `quoteTotalMinor`.
+- **Age rule outside the shared schema.** The web could not validate it without the launch date. Fix: `makeReservationSchema({ launchDate })` in `@veyra/shared`, used by both sides.
+- **False LCP claim.** v1 said LCP was not delayed by JS; for a client-rendered SPA h1 that is false. Fix: the hero is prerendered into `index.html` with a CSS reveal.
 
-_No entries yet._
+Also from the debate: the idempotency key lifecycle was missing (a reachable 422 with no UI), hand-drawn SVG art was narrowed to graded raster for figurative objects, and the plan had no cut-list. Lesson: a plan that sounds complete still needs someone paid to attack it.
 
-## What was written or changed by hand
+### (b) API review findings
 
-_TBD: final copywriting, easing and shader constants tuned by eye, art curation, SQL migration review, capacity transaction review, responsive fixes on a real phone._
+- **Pool exhaustion on re-read** (`904a1d6`): the re-read after a unique violation ran on the pool while the booking connection was still held, which risks pool exhaustion. Fix: re-read on the same connection, and time out pool waits.
+- **Seed overwrote operator changes** (`55cd021`): the container-start seed would reset a `total = 0` or price override made in psql on every restart. Fix: the start seed is insert-only; an explicit `db:sync-catalog` pushes the catalog.
+- **`CORS_ORIGINS` empty in production** (`60458db`): a production deploy would start with no allowed origin and fail in the browser only. Fix: the env schema refuses to start without it.
+
+### (c) Web review findings
+
+- **Earth scene TDZ error every frame** (`c1c2f9e`): "Cannot access 'off' before initialization" from the ticker callback running before init; the ticker also had no isolation between subscribers (fixed in the same commit).
+- **Stuck "Reserving..."** (`6037faf`): a non-`ApiError` thrown from submit left the page in the loading state forever.
+- **Section deep links did not scroll** (`3681e71`): `#section` links, and section links from other routes, did nothing under smooth scroll.
+- **Resolver hack via react-hook-form private options** (`c06d8fb`): the per-step resolver was rebuilt through RHF internals. Fix: one stable resolver that reads step and launch date from refs.
+- **13 layouts per frame** (`f362a4a`): the footer wordmark measured layout on every frame. Fix: batch the work, gate on visibility, size to the container.
+- **Stale availability responses** (`0f7a692`): older fetches could overwrite newer counts (fixed in the same round).
+
+### (d) Visual QA findings (real browser)
+
+- Mobile capsule off-screen (`ee9183f`).
+- Altitude ruler collided with content below 1700 px (`46d96fd`, `50f6d51`).
+- The "Above." poster word hidden behind the globe (`119f75a`).
+- Footer wordmark clipped (`ac8d3d5`, `fcf6bc0`, `f362a4a`).
+- `dust` text colour contrast 3.77:1 on void, below WCAG AA (`7bfc898`, raised to `#8a857b`).
+- Smaller ones: heading order on `/reserve` (`60895ac`), lit and unlit availability pips not distinguishable (`a53d402`), hidden hero still in the accessibility tree (`9e01a60`), footer flashing at the top while the route chunk loads (`8af13a0`).
+
+### (e) CSP style hash mismatch (`58d47fb`)
+
+The first version of the CSP hashed the source of the inline boot style. Vite re-minifies inline styles, so the shipped HTML did not match the hash and the style would have been blocked. Found while verifying the headers; fixed by computing hashes from the final `index.html`. Lesson: hash what you ship, not what you wrote.
+
+### (f) Process failures
+
+- Agents hit usage limits mid-task and were resumed.
+- Some `Skills:` trailers overstate which skills were actually read. WEB-3 admitted it. History was not rewritten; treat the trailer as intent, not proof, and `Skills: none` as the honest default (113 commits).
+- A QA agent cleared `localStorage` on a shared dev origin.
+- A few commits are larger than the "~150 changed lines" guideline.
+- One commit does not typecheck on its own (history is linear and the tip is green). `TODO (human)`: name the hash if you want it listed.
+
+## What I wrote or changed by hand
+
+Honest status: the repo contains no commit with `AI-Assist: hand` or `pair`. Every commit is Claude-authored (180) or an untagged early docs commit (8). What the human did so far is direction and decisions, not code:
+
+- Decided the stack and hosting answers: everything in Docker; the same images deployed to a free host with hosted Postgres if needed; currency as virtual Veyra Credits; Earth from NASA public-domain textures; public repo `veyra-orbital`.
+- Chose the raster-art route: NASA public-domain photographs with one shared grade, no AI image generation.
+- Chose how a lost response behaves (key kept across edits, 422 returns the existing reference).
+- Chose the design direction and raised the bar to the Lando Norris craft level.
+- Reviewed and approved the plan, started the 72 h clock (2026-12-02 21:55 EET).
+
+To be filled by the human with what is true. Leave an item unchecked if it did not happen; do not claim hand-written code that does not exist.
+
+- [ ] Final copywriting edits (which strings):
+- [ ] Easing values and shader constants tuned by eye (which):
+- [ ] Art curation: which NASA frames were chosen or swapped:
+- [ ] Reviewed the SQL migrations by hand (`apps/api/drizzle`):
+- [ ] Reviewed the capacity transaction by hand (`apps/api/src/services/reservations.ts`):
+- [ ] Responsive fixes found on a real phone:
+- [ ] Deploy and DNS steps done by hand:
+- [ ] Anything else (with commit hashes tagged `AI-Assist: hand` or `pair`):
+
+Update the numbers above with `git log --format='%(trailers:key=AI-Assist,valueonly)' | sort | uniq -c` after any hand commits.
