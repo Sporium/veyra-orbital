@@ -23,6 +23,8 @@ pnpm --filter @veyra/web build      # tsc + vite build (prerenders the hero into
 | Inline head script and CSP hash                           | `build/head-script.ts` (hashes in `dist/csp-hashes.json`)                                              |
 | Copy and site facts                                       | `src/content/copy.ts`, `site.ts`                                                                       |
 | API client                                                | `src/lib/api.ts`                                                                                       |
+| Reserve flow (steps, idempotency, panels, success)        | `src/features/reserve/` (`state/idempotency.ts`, `state/submit.ts`, `ReservePage.tsx`)                 |
+| Landing <-> /reserve page transition                      | `src/app/route-transition.ts` (wraps `router.navigate`)                                                |
 
 ## Rules
 
