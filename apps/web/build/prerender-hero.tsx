@@ -15,7 +15,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Plugin } from 'vite';
-import { HEAD_SCRIPT, HEAD_SCRIPT_HASH, sha256Base64 } from './head-script';
+import { HEAD_SCRIPT, sha256Base64 } from './head-script';
+import { securityHeaders, toHeadersFile, toNginxInclude } from './security-headers';
 import { HeroStage } from '../src/sections/Hero/HeroStage';
 
 export const MARKERS = {
@@ -50,6 +51,16 @@ export function injectHeroStatic(html: string, opts: { css: string; now?: Date }
     .replace(MARKERS.hero, `<div id="hero-static">${renderHeroStatic(opts.now)}</div>`);
 }
 
+/** sha256 CSP sources for every inline <script> (no src) and <style> element in `html`. */
+export function inlineHashes(html: string): { script: string[]; style: string[] } {
+  const hash = (re: RegExp) =>
+    [...html.matchAll(re)].map((m) => `'sha256-${sha256Base64(m[1] ?? '')}'`);
+  return {
+    script: hash(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g),
+    style: hash(/<style[^>]*>([\s\S]*?)<\/style>/g),
+  };
+}
+
 export function prerenderHero(): Plugin {
   let root = process.cwd();
   return {
@@ -57,16 +68,24 @@ export function prerenderHero(): Plugin {
     configResolved(config) {
       root = config.root;
     },
-    generateBundle() {
-      const css = minifyCss(readFileSync(resolve(root, 'src/styles/boot.css'), 'utf8'));
+    // After vite:build-html: Vite re-minifies the inline <style>, so hash the emitted HTML itself.
+    enforce: 'post',
+    generateBundle(_opts, bundle) {
+      const page = bundle['index.html'];
+      const html = page && page.type === 'asset' ? String(page.source) : '';
+      const hashes = inlineHashes(html);
       this.emitFile({
         type: 'asset',
         fileName: 'csp-hashes.json',
-        source: JSON.stringify(
-          { script: [`'${HEAD_SCRIPT_HASH}'`], style: [`'sha256-${sha256Base64(css)}'`] },
-          null,
-          2,
-        ),
+        source: JSON.stringify(hashes, null, 2),
+      });
+      const api = process.env.VITE_API_URL ?? 'http://localhost:3001';
+      const headers = securityHeaders(hashes, new URL(api).origin);
+      this.emitFile({ type: 'asset', fileName: '_headers', source: toHeadersFile(headers) });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'security-headers.inc',
+        source: toNginxInclude(headers),
       });
     },
     transformIndexHtml: {

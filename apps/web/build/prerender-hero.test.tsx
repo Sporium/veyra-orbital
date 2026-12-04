@@ -3,7 +3,13 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HERO, HERO_HEADLINE_TEXT } from '../src/content/copy';
 import { HEAD_SCRIPT, HEAD_SCRIPT_HASH } from './head-script';
-import { MARKERS, injectHeroStatic, minifyCss, renderHeroStatic } from './prerender-hero';
+import {
+  MARKERS,
+  injectHeroStatic,
+  inlineHashes,
+  minifyCss,
+  renderHeroStatic,
+} from './prerender-hero';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
 const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
@@ -68,5 +74,15 @@ describe('hero prerender', () => {
 
   it('publishes a stable CSP hash for the inline head script', () => {
     expect(HEAD_SCRIPT_HASH).toMatch(/^sha256-[A-Za-z0-9+/]+=*$/);
+  });
+});
+
+describe('inlineHashes', () => {
+  it('hashes inline scripts and styles, skipping external scripts', () => {
+    const h = inlineHashes(
+      '<style id="a">a{b:c}</style><script>1</script><script src="/x.js"></script>',
+    );
+    expect(h.style).toHaveLength(1);
+    expect(h.script).toHaveLength(1);
   });
 });

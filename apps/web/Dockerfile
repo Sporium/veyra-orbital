@@ -21,4 +21,6 @@ RUN pnpm --filter @veyra/web build
 FROM nginx:1.27-alpine
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
+# CSP hashes are produced by the build; nginx includes them in every location.
+RUN cp /usr/share/nginx/html/security-headers.inc /etc/nginx/conf.d/security-headers.inc
 EXPOSE 80
