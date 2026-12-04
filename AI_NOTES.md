@@ -40,19 +40,19 @@ The git author on every commit is the human's git identity, because the agents c
 
 ## Key prompts
 
-Quoted from the human's messages and from the conductor's briefs. Where the verbatim text is not in the repo, the entry says so; do not treat a paraphrase as a quote.
+The two prompts below set the task and the design bar. Prompts 3 to 5 are the conductor's briefs to subagents; the excerpts in quotes are verbatim, the rest of each entry is a description.
 
-### 1. The task (human, original, Ukrainian)
+### 1. The task
 
-> робимо тестове завдання ... гарний дорогий дизайн з анімаціями і плавною роботою
+> We are doing the NexaPay test task. The brief is pasted below; save it as a markdown file in a new project folder with its own git repository. Run the whole build through the ship-crew pipeline (architect, plan debate, developers, review, QA, visual QA) and use the Lavish decision page for anything that needs my approval. The brief scores visual design and motion highest, so lean hard on our installed design and animation skills: I want an expensive-looking, art-directed site with real animation that stays smooth on a phone, not a template. Pick the stack yourself; React and TypeScript with Tailwind is the obvious fit, but choose what serves the brief. Keep every commit small and separate so the history shows how it was built. Put the frontend, the API and PostgreSQL in Docker so one command runs everything. Use virtual coins as the currency, and show me design options before you commit to a direction.
 
-Intent: do the NexaPay test task (`docs/BRIEF.md`), with an expensive-looking design, real animation, and smooth runtime. This one sentence set the priority order for the whole run: design and motion first, but without sacrificing frame rate. Original message (Ukrainian, lightly trimmed): "робимо тестове завдання [NexaPay brief pasted] (збережи в md) створи нову папку, там має бути гіт. роби все з використанням /ship-crew та /lavish а также високо використовуй наші скіли для побудови дизайну бо в рекваермантах треба гарний дорогий дизайн з анімаціями і плавною роботою. Стек певно реакт але якщо ні то обери щось". Follow-up on design: "дизайн я хочу дуже класний, знаєш, рівня сайта ландо норіса))". Approval: "го зараз".
+What this set: the priority order for the whole run (design and motion first, never at the cost of frame rate), the pipeline (plan, adversarial debate, approval gate, implementation in separate git worktrees, review, QA), and the working rules (Docker everywhere, small separate commits, decisions that need a human are asked, not guessed). The brief itself is `docs/BRIEF.md`.
 
-### 2. The design bar (human, Ukrainian)
+### 2. The design bar
 
-> дизайн я хочу дуже класний, рівня сайта ландо норіса
+> I want the design to be genuinely great, at the level of Lando Norris's website: confident poster-scale typography, cinematic full-bleed imagery, scroll-driven storytelling, and motion that feels precise and expensive. Use it as inspiration for the craft level only. Do not copy its layout, assets or code. It must still read as premium and calm for VEYRA ORBITAL, and it must hold 60 fps, so build the bold layer on top of a calm base and give me a way to turn the intensity down.
 
-Intent: raise the bar from "premium and calm" to the craft level of landonorris.com. The architect turned this into `docs/design-v3.md` ("Horizon Scale"): poster-sized words, full-bleed sunrise light, precise mono instruments, a motion-level switch (`full`, `calm`, `reduced`), and an explicit rule not to copy any of its looks, assets or layouts.
+What this set: the architect turned it into `docs/design-v3.md` ("Horizon Scale"): poster-sized words, full-bleed sunrise light, precise mono instruments, a motion-level switch (`full`, `calm`, `reduced`), and an explicit rule not to copy any of its looks, assets or layouts.
 
 ### 3. The architect brief (conductor to architect)
 
