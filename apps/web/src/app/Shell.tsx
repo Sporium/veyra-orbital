@@ -38,7 +38,8 @@ export function Shell() {
         <Nav />
       </ChromePortal>
       <RouteErrorBoundary>
-        <Suspense fallback={null}>
+        {/* Reserves a screen while the route chunk loads, so the footer below never flashes at the top. */}
+        <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100svh' }} />}>
           <Outlet />
         </Suspense>
       </RouteErrorBoundary>
