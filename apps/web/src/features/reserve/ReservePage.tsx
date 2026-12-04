@@ -129,8 +129,10 @@ export default function ReservePage() {
   const next = async () => {
     const ok = await form.trigger();
     if (!ok) {
-      const first = Object.keys(form.formState.errors)[0] as Path<FormValues> | undefined;
-      if (first) form.setFocus(first);
+      // Errors render on the next frame; then the first invalid control takes focus.
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus();
+      });
       return;
     }
     go((state.step + 1) as StepNumber);
@@ -340,7 +342,13 @@ export default function ReservePage() {
                       Continue
                     </Button>
                   </div>
-                ) : null}
+                ) : (
+                  <div className="mt-10 flex items-center justify-between gap-4">
+                    <Button variant="quiet" onClick={() => go(3)} disabled={submitting}>
+                      Back
+                    </Button>
+                  </div>
+                )}
               </form>
             </div>
             <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1">
