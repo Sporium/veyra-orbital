@@ -141,7 +141,28 @@ async function entryFromFiles(a) {
   };
 }
 
+/** Earth textures for the R3F scene (ungraded; the shader grades them). Lazy WebP, 2048 and 1024. */
+async function textures() {
+  const dir = path.join(root, 'public/textures');
+  mkdirSync(dir, { recursive: true });
+  const jobs = [
+    ['blue-marble-3840.jpg', 'earth-day', 74],
+    ['black-marble-3840.jpg', 'earth-night', 70],
+  ];
+  for (const [file, name, q] of jobs) {
+    for (const w of [2048, 1024]) {
+      const buf = await sharp(path.join(masters, file))
+        .resize(w, w / 2, { kernel: 'lanczos3' })
+        .webp({ quality: w === 2048 ? q : q - 6, effort: 5 })
+        .toBuffer();
+      writeFileSync(path.join(dir, `${name}-${w}.webp`), buf);
+      console.log(`${name}-${w}.webp`.padEnd(24), `${kb(buf.length)}K`);
+    }
+  }
+}
+
 async function main() {
+  if (process.argv.includes('--textures')) return textures();
   mkdirSync(outDir, { recursive: true });
   const manifest = path.join(root, 'src/content/art.generated.json');
   const art = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).art : {};
