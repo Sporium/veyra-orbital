@@ -7,7 +7,7 @@ Open the site with `?calm=1` for the whole capture: smooth, no cursor effects, n
 ## Pre-recording checklist
 
 - [ ] Docker is up: `docker compose up -d --build` (postgres + api healthy), `curl localhost:3001/api/health` returns `ok`.
-- [ ] Web is up: `docker run --rm -p 5173:80 veyra-web` (see README) or `pnpm --filter @veyra/web dev`. For the recording prefer the production image or the deployed URL: the dev server is not what is being scored.
+- [ ] Web is up: `docker compose up -d --build` (see README; site on http://localhost:5174, dev server on 5173) or `pnpm --filter @veyra/web dev`. For the recording prefer the production image or the deployed URL: the dev server is not what is being scored.
 - [ ] Seed data is fresh: `docker compose exec postgres psql -U veyra -c "delete from reservations"`. All 8 departures show Zenith x1, Meridian x2, Horizon x4.
 - [ ] Rate limit is clear (5 POST per minute per IP): do not rehearse the flow in the last minute before recording.
 - [ ] A second browser tab is ready on `/reserve` for the sold-out demo.
