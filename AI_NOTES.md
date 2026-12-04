@@ -110,6 +110,19 @@ Also from the debate: the idempotency key lifecycle was missing (a reachable 422
 
 The first version of the CSP hashed the source of the inline boot style. Vite re-minifies inline styles, so the shipped HTML did not match the hash and the style would have been blocked. Found while verifying the headers; fixed by computing hashes from the final `index.html`. Lesson: hash what you ship, not what you wrote.
 
+### (g) The black-frame flicker on the deployed site (several wrong guesses before the right one)
+
+After the first deploy the human saw the pinned journey flash while scrolling slowly. Claude's first fixes were wrong or only partial, and it said so each time:
+
+- Guess 1, the docking and Karman flash pulses (`49305f3`): softened, but the flashing stayed.
+- Guess 2, an orbit "sunrise" flood at about 300 to 350 km (`2e56547`): measured and removed, which fixed that altitude only.
+- Guess 3, time-triggered plate wipes piling onto scroll-linked fades (`90eae71`): plates now scrub with scroll. Luminance scans in headless Chrome improved, but they could not see the real fault.
+- Guess 4, variable-font weight scrub, `mix-blend-mode`, hidden sky layers, `will-change` on plates (`36b33a5`, `5aac41e`, `7027989`): the `will-change` change made it worse and was reverted (`fd534f9`).
+- Headless captures (3,500 frames, also in a real GPU window at 2x) never reproduced the fault. The human's screen recordings did: single frames where most of the pinned scene went black. A Chrome trace showed an image decode plus 24 to 31 ms GPU tasks at the moment of one failure (`5711c60` pre-decodes the photos), but Chrome itself reported no checkerboarded frames.
+- What found it was bisecting on the human's own display: temporary `?diag=` URL flags that switched one suspect off at a time. Only switching the NASA plates off removed the flicker. They were scaled and translated every frame, which makes Chrome re-raster a full-bleed photo each frame; on a 2x display that is a lot. Making the plates static and animating only their opacity (`57a8888`) fixed it, confirmed by the human.
+
+Lesson: a fault that appears only on a real display needs a bisect on that display; a measurement in a headless browser can improve a metric without touching the cause.
+
 ### (f) Process failures
 
 - Agents hit usage limits mid-task and were resumed.
