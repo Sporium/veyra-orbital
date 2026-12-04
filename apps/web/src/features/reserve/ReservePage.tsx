@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { FormProvider, useForm, type Path } from 'react-hook-form';
+import { FormProvider, useForm, type Path, type Resolver } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -65,18 +65,26 @@ export default function ReservePage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [announce, setAnnounce] = useState('');
 
+  // One stable resolver: it reads the current step and launch date from refs updated each render.
+  const stepRef = useRef<StepNumber>(draft.step);
+  const launchRef = useRef<string | undefined>(undefined);
+  const resolver = useCallback<Resolver<FormValues>>(
+    (values, context, options) =>
+      makeResolver(stepRef.current, launchRef.current)(values, context, options),
+    [],
+  );
   const form = useForm<FormValues>({
     defaultValues: initial,
     mode: 'onTouched',
-    resolver: undefined,
+    resolver,
   });
   // Subscribe to errors up front, so errors set before a step mounts (server validation) render.
   void form.formState.errors;
   const departureId = form.watch('departureId');
   const departure = availability.data?.departures.find((d) => d.id === departureId);
   const launchDate = departure?.launchDate;
-  // The resolver is rebuilt from the chosen departure's launch date (RHF reads options each render).
-  form.control._options.resolver = makeResolver(state.step, launchDate);
+  launchRef.current = launchDate;
+  stepRef.current = state.step;
 
   const persist = useCallback(
     (step: StepNumber) => {
