@@ -147,7 +147,7 @@ export function journeyState(pIn: number): JourneyFrame {
 
   // Station slides in from the right during chapter 3 and stays for the return start.
   const stationIn = easeOut(seg(p, 0.5, 0.64));
-  const stationOut = smooth(seg(p, 0.76, 0.84));
+  const stationOut = smooth(seg(p, 0.74, 0.78));
   const station = {
     x: lerp(0.7, 0, stationIn) + stationOut * 0.25,
     opacity: stationIn * (1 - stationOut),

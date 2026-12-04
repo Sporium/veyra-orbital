@@ -70,10 +70,13 @@ export function applyFrame(
   set('karman', f.karman.opacity, `translate3d(0,${px(f.karman.y * h)}px,0)`);
   set('spaceport', f.spaceport.opacity, `translate3d(0,${px(f.spaceport.y * h)}px,0)`);
 
+  const cScale = (mobile ? 0.7 : 1) * f.capsule.scale * Math.min(1, h / 800);
+  const reach = 100 * cScale + 12;
   // Station: 1000x260 art scaled to 0.9 of the stage width on desktop, 1.6x on mobile (cropped).
   const sScale = (w * (mobile ? 1.3 : 0.72)) / 1000;
   // The docking port (x = 690 in the art) sits just ahead of the capsule's final position.
-  const sx = w * 0.5 + 90 * sScale - 690 * sScale + f.station.x * w;
+  const dockX = mobile ? Math.min(w - reach, Math.max(reach, w * 0.42)) : w * 0.5;
+  const sx = dockX + 90 * sScale - 690 * sScale + f.station.x * w;
   const sy = h * 0.34 - 130 * sScale;
   set(
     'station',
@@ -86,8 +89,9 @@ export function applyFrame(
     `translate3d(0,0,0) scale(${(1 + (1 - f.dock.close) * 1.8).toFixed(3)})`,
   );
 
-  const cScale = (mobile ? 0.7 : 1) * f.capsule.scale * Math.min(1, h / 800);
-  const cx = (mobile ? 0.5 + (f.capsule.x - 0.5) * 0.55 : f.capsule.x) * w;
+  const cx0 = (mobile ? 0.5 + (f.capsule.x - 0.5) * 0.55 : f.capsule.x) * w;
+  // Keep the rotated capsule (up to 100 art px from its centre) inside the stage on mobile.
+  const cx = mobile ? Math.min(w - reach, Math.max(reach, cx0)) : cx0;
   // On mobile the copy owns the lower third, so the whole path is compressed upward.
   const cy = (mobile ? 0.06 + f.capsule.y * 0.6 : f.capsule.y) * h;
   set(
