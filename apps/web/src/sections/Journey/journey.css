@@ -336,7 +336,7 @@
   background: var(--color-void);
 }
 
-/* L0 plates: graded NASA photos, one per chapter, dissolved in by opacity (triggered, never scrubbed; a moving hard edge read as a screen flash). */
+/* L0 plates: graded NASA photos, one per chapter, dissolved in by opacity, scrubbed with scroll progress. */
 .j-plates {
   inset: 0;
   width: 100%;

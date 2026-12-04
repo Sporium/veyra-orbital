@@ -2,7 +2,7 @@
  * Writes a JourneyFrame onto a JourneyArt root: transforms and opacity only. No GSAP, no React,
  * so frozen reduced-motion panels and the live scrub share it. Element lookups are cached per root.
  */
-import { journeyState, PULSE_PEAK, type JourneyFrame } from './journeyState';
+import { CHAPTER_EDGES, journeyState, type JourneyFrame } from './journeyState';
 
 export interface StageSize {
   w: number;
@@ -32,6 +32,23 @@ const op = (n: number) => String(Math.round(Math.min(1, Math.max(0, n)) * 1000) 
 export function applyPlateStates(root: HTMLElement, chapter: number): void {
   root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
     pl.style.opacity = Number(pl.dataset.jPlate) <= chapter ? '1' : '0';
+  });
+}
+
+/** Plates dissolve over this much progress after their chapter edge, tied to the scroll. */
+const PLATE_FADE = 0.06;
+
+/**
+ * Live plate state: each plate after the first dissolves in by scroll progress, on the same clock
+ * as the sky and star fades. Time-based triggers piled a bright plate on top of those fades and
+ * read as a screen flash.
+ */
+export function applyPlateScrub(root: HTMLElement, p: number): void {
+  root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
+    const i = Number(pl.dataset.jPlate);
+    const t =
+      i === 0 ? 1 : Math.min(1, Math.max(0, (p - (CHAPTER_EDGES[i] as number)) / PLATE_FADE));
+    pl.style.opacity = op(t * t * (3 - 2 * t));
   });
 }
 
@@ -65,6 +82,7 @@ export function applyFrame(
   };
 
   if (opts.staticPlates) applyPlateStates(root, f.chapter);
+  else applyPlateScrub(root, f.p);
   root.querySelectorAll<HTMLElement>('[data-j-plate] img').forEach((img) => {
     img.style.transform = `translate3d(0,${px((0.5 - f.chapterP) * h * 0.06)}px,0) scale(${f.plateScale.toFixed(4)})`;
   });
@@ -118,5 +136,6 @@ export function applyFrame(
   );
   set('plasma', f.reentry.heat, undefined);
   set('chutes', chute, `translate3d(-50%,${px((1 - chute) * 20)}px,0)`);
-  set('flash', Math.max(f.dock.flash, f.karman.flash) * PULSE_PEAK);
+  // No full-stage flash pulses: even softened, they read as the screen blinking while scrolling.
+  set('flash', 0);
 }

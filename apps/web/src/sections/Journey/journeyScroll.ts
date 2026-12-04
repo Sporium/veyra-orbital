@@ -4,12 +4,12 @@
  * applyFrame plus the HUD, poster words and copy. Flood fires once, forward only, at p = 0.32.
  * Mobile: native scroll, no skew, no weight scrub. Calm: no weight scrub, no skew.
  */
-import { gsap, motionScope, ScrollTrigger } from '../../lib/gsap';
+import { motionScope, ScrollTrigger } from '../../lib/gsap';
 import { damp } from '../../lib/motion';
 import { ticker } from '../../lib/fx/ticker';
 import { watchFrames } from '../../lib/fx/watchdog';
 import { scrollVelocity } from '../../lib/scroll';
-import { applyFrame, applyPlateStates } from './journeyApply';
+import { applyFrame } from './journeyApply';
 import { formatClock, journeyState, type JourneyFrame } from './journeyState';
 
 const q = <T extends HTMLElement>(root: ParentNode, s: string) => root.querySelector<T>(s);
@@ -28,14 +28,12 @@ export function mountJourney(section: HTMLElement): () => void {
       vel: q(section, '[data-j-hud="vel"]'),
       chapter: q(section, '[data-j-hud="chapter"]'),
     };
-    const wipe = level === 'full';
     const weight = level === 'full' && desktop;
     const skewOn = level === 'full' && desktop;
 
     let size = { w: stage.clientWidth, h: stage.clientHeight, mobile };
     let target = 0;
     let shown = -1;
-    let lastChapter = -1;
     let skew = 0;
     let off: (() => void) | null = null;
     let stopWatch: (() => void) | null = null;
@@ -64,16 +62,6 @@ export function mountJourney(section: HTMLElement): () => void {
       text(hud.alt, String(Math.round(f.alt)));
       text(hud.vel, f.vel.toFixed(2));
       text(hud.chapter, `0${f.chapter + 1}/04`);
-      // Hysteresis: scroll jitter around a chapter edge must not retrigger a plate change.
-      const settled =
-        lastChapter < 0 ||
-        Math.abs(f.chapter - lastChapter) > 1 ||
-        (f.chapter > lastChapter ? f.chapterP > 0.05 : f.chapterP < 0.95);
-      if (f.chapter !== lastChapter && settled) {
-        if (lastChapter < 0 || !wipe) applyPlateStates(art, f.chapter);
-        else wipePlates(art, lastChapter, f.chapter);
-        lastChapter = f.chapter;
-      }
     };
 
     const tick = (_t: number, dt: number) => {
@@ -127,25 +115,4 @@ export function mountJourney(section: HTMLElement): () => void {
       section.removeAttribute('data-pinned');
     };
   }, section);
-}
-
-/**
- * Chapter change: the new plate dissolves in (forward) or the old one dissolves out
- * (backward), 1200 ms on a gentle in-out curve (a hard-edged clip-path wipe read as a screen flash). Time-based, so it never parks half-wiped. Plates
- * skipped by a fast scrub are set directly.
- */
-function wipePlates(art: HTMLElement, from: number, to: number) {
-  const plates = [...art.querySelectorAll<HTMLElement>('[data-j-plate]')];
-  plates.forEach((pl, i) => {
-    const shown = i <= to;
-    const was = i <= from;
-    if (shown === was) return;
-    const edge = i === to || i === from ? 'wipe' : 'jump';
-    const target = shown ? 1 : 0;
-    if (edge === 'jump') {
-      gsap.set(pl, { opacity: target, overwrite: true });
-      return;
-    }
-    gsap.to(pl, { opacity: target, duration: 1.2, ease: 'power1.inOut', overwrite: true });
-  });
 }
