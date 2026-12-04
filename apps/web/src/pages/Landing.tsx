@@ -1,21 +1,30 @@
 import { Suspense } from 'react';
+import { LazySection } from '../components/LazySection';
 import { lazyWithRetry } from '../lib/lazy-with-retry';
+import '../sections/Journey/journey.css';
 
 /**
  * The landing page. The hero (h1, subline, CTAs, limb, readouts) is prerendered into index.html
- * and is NOT rendered here. Sections mount below it in page order; each developer adds theirs:
- *   Hero, Manifesto, Journey, Station, Experiences, Earth, Tiers, FAQ, Final CTA.
- * The sections below the journey are lazy chunks with reserved height, so CLS stays at 0.
+ * and is NOT rendered here. Sections mount below it in page order:
+ *   Hero (static), Manifesto, Journey, Station, Experiences, Earth, Tiers, FAQ, Final CTA.
+ * The sections below the hero are lazy chunks with reserved height, so CLS stays at 0.
  */
+const Journey = lazyWithRetry(() => import('../sections/Journey/Journey'));
 const Missions = lazyWithRetry(() => import('../sections/Missions/Missions'));
 
 const Reserved = ({ vh }: { vh: number }) => (
   <div aria-hidden="true" style={{ minHeight: `${vh}vh` }} />
 );
 
+/** Same height as the live section (CSS), so the lazy swap never shifts layout. */
+const JourneyShell = <section id="journey" className="journey" aria-hidden="true" />;
+
 export default function Landing() {
   return (
     <>
+      <LazySection fallback={JourneyShell}>
+        <Journey />
+      </LazySection>
       <Suspense fallback={<Reserved vh={90} />}>
         <Missions />
       </Suspense>

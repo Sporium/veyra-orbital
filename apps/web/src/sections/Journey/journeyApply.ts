@@ -1,0 +1,108 @@
+/**
+ * Writes a JourneyFrame onto a JourneyArt root: transforms and opacity only. No GSAP, no React,
+ * so frozen reduced-motion panels and the live scrub share it. Element lookups are cached per root.
+ */
+import type { JourneyFrame } from './journeyState';
+
+export interface StageSize {
+  w: number;
+  h: number;
+  mobile: boolean;
+}
+
+type Els = Record<string, HTMLElement>;
+const cache = new WeakMap<HTMLElement, Els>();
+
+function els(root: HTMLElement): Els {
+  let e = cache.get(root);
+  if (!e) {
+    e = {};
+    root.querySelectorAll<HTMLElement>('[data-j]').forEach((n) => {
+      e![n.dataset.j as string] = n;
+    });
+    cache.set(root, e);
+  }
+  return e;
+}
+
+const px = (n: number) => Math.round(n * 100) / 100;
+const op = (n: number) => String(Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000);
+
+/** Static plate state: plates up to the chapter are shown, later ones fully wiped away. */
+export function applyPlateStates(root: HTMLElement, chapter: number): void {
+  root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
+    pl.style.clipPath = Number(pl.dataset.jPlate) <= chapter ? 'inset(0)' : 'inset(100% 0 0 0)';
+  });
+}
+
+export function applyFrame(
+  root: HTMLElement,
+  f: JourneyFrame,
+  size: StageSize,
+  opts: { staticPlates?: boolean } = {},
+): void {
+  const e = els(root);
+  const { w, h, mobile } = size;
+  const set = (k: string, opacity?: number, transform?: string) => {
+    const n = e[k];
+    if (!n) return;
+    if (opacity !== undefined) n.style.opacity = op(opacity);
+    if (transform !== undefined) n.style.transform = transform;
+  };
+
+  if (opts.staticPlates) applyPlateStates(root, f.chapter);
+  root.querySelectorAll<HTMLElement>('[data-j-plate] img').forEach((img) => {
+    img.style.transform = `translate3d(0,${px((0.5 - f.chapterP) * h * 0.06)}px,0) scale(${f.plateScale.toFixed(4)})`;
+  });
+  set('sky-dusk', f.sky.dusk);
+  set('sky-space', f.sky.space);
+  set('sky-day', f.sky.day);
+  set('sky-night', f.sky.night);
+  // Stars drift at 0.15x of the capsule's climb.
+  set('stars', f.stars, `translate3d(0,${px(-f.p * h * 0.15)}px,0)`);
+
+  const baseY = f.planet.y * h;
+  const sag = 0.02 + 0.98 * f.planet.curve;
+  set('planet', undefined, `translate3d(0,${px(baseY)}px,0)`);
+  set('dome', undefined, `scaleY(${sag.toFixed(4)})`);
+  set('sun', f.sun, `translate3d(${px(-w * 0.1)}px,${px(baseY - h * 0.2)}px,0)`);
+
+  set('karman', f.karman.opacity, `translate3d(0,${px(f.karman.y * h)}px,0)`);
+  set('spaceport', f.spaceport.opacity, `translate3d(0,${px(f.spaceport.y * h)}px,0)`);
+
+  // Station: 1000x260 art scaled to 0.9 of the stage width on desktop, 1.6x on mobile (cropped).
+  const sScale = (w * (mobile ? 1.3 : 0.72)) / 1000;
+  // The docking port (x = 690 in the art) sits just ahead of the capsule's final position.
+  const sx = w * 0.5 + 90 * sScale - 690 * sScale + f.station.x * w;
+  const sy = h * 0.34 - 130 * sScale;
+  set(
+    'station',
+    f.station.opacity,
+    `translate3d(${px(sx)}px,${px(sy)}px,0) scale(${sScale.toFixed(4)})`,
+  );
+  set(
+    'reticle',
+    f.dock.reticle,
+    `translate3d(0,0,0) scale(${(1 + (1 - f.dock.close) * 1.8).toFixed(3)})`,
+  );
+
+  const cScale = (mobile ? 0.7 : 1) * f.capsule.scale * Math.min(1, h / 800);
+  const cx = (mobile ? 0.5 + (f.capsule.x - 0.5) * 0.55 : f.capsule.x) * w;
+  // On mobile the copy owns the lower third, so the whole path is compressed upward.
+  const cy = (mobile ? 0.06 + f.capsule.y * 0.6 : f.capsule.y) * h;
+  set(
+    'capsule',
+    undefined,
+    `translate3d(${px(cx - 60)}px,${px(cy - 100)}px,0) rotate(${f.capsule.rot.toFixed(2)}deg) scale(${cScale.toFixed(3)})`,
+  );
+  const chute = f.reentry.chute;
+  set('ship', 1 - chute * 0.0, undefined);
+  set(
+    'exhaust',
+    f.capsule.exhaust,
+    `translate3d(-50%,0,0) scaleY(${(0.6 + f.capsule.exhaust * 0.7).toFixed(3)})`,
+  );
+  set('plasma', f.reentry.heat, undefined);
+  set('chutes', chute, `translate3d(-50%,${px((1 - chute) * 20)}px,0)`);
+  set('flash', Math.max(f.dock.flash, f.karman.flash) * 0.35);
+}

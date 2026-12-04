@@ -124,14 +124,14 @@ export function journeyState(pIn: number): JourneyFrame {
   if (p > 0.25) {
     const o = smooth(seg(p, 0.25, 0.5));
     cx = lerp(0.66, 0.3, o);
-    cy = lerp(0.46, 0.42, o);
+    cy = lerp(0.46, 0.34, o);
     rot = lerp(8, 90, o);
     scale = lerp(1, 0.8, o);
   }
   if (p > 0.5) {
     const a = easeOut(seg(p, 0.5, 0.7));
     cx = lerp(0.3, 0.5, a);
-    cy = 0.42;
+    cy = 0.34;
     rot = 90;
     scale = 0.8;
   }
@@ -139,7 +139,7 @@ export function journeyState(pIn: number): JourneyFrame {
     const u = seg(p, 0.75, 0.86);
     const fall = seg(p, 0.78, 1);
     cx = lerp(0.5, 0.58, smooth(u));
-    cy = lerp(0.42, 0.34, smooth(u)) + easeIn(fall) * 0.34;
+    cy = lerp(0.34, 0.3, smooth(u)) + easeIn(fall) * 0.34;
     rot = lerp(90, 0, smooth(seg(p, 0.75, 0.82)));
     scale = lerp(0.8, 1, smooth(u));
   }

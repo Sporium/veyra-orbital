@@ -1,0 +1,410 @@
+/*
+ * Journey stage. Everything that moves is transform or opacity. Layers are absolutely
+ * positioned inside .j-art (the stage). will-change is applied only while the section is pinned
+ * (data-pinned on .journey), so idle pages promote nothing.
+ */
+.j-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-void);
+  contain: strict;
+}
+.j-art > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.journey[data-pinned] .j-art > *,
+.journey[data-pinned] .j-planet__dome {
+  will-change: transform, opacity;
+}
+
+.j-sky {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.j-sky--dusk {
+  background: linear-gradient(
+    180deg,
+    #0a1020 0%,
+    #1a2336 46%,
+    #3a3140 74%,
+    #6a4a3c 88%,
+    #c98a52 100%
+  );
+}
+.j-sky--space {
+  background: radial-gradient(130% 70% at 50% 100%, rgb(22 30 44 / 0.7), transparent 70%), #050608;
+}
+.j-sky--day {
+  background: linear-gradient(180deg, #0b1118 0%, #162534 45%, #2a4258 78%, #4a6b84 100%);
+  opacity: 0;
+}
+.j-sky--night {
+  background: linear-gradient(180deg, #050608 0%, #070a10 60%, #0b1420 100%);
+  opacity: 0;
+}
+.j-stars {
+  width: 100%;
+  height: 140%;
+  opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #ece6da, transparent),
+    radial-gradient(1px 1px at 27% 61%, #ece6da, transparent),
+    radial-gradient(1.3px 1.3px at 41% 29%, #ece6da, transparent),
+    radial-gradient(1px 1px at 58% 12%, #ece6da, transparent),
+    radial-gradient(1px 1px at 66% 48%, #ece6da, transparent),
+    radial-gradient(1.4px 1.4px at 79% 22%, #ece6da, transparent),
+    radial-gradient(1px 1px at 88% 66%, #ece6da, transparent),
+    radial-gradient(1px 1px at 93% 9%, #ece6da, transparent),
+    radial-gradient(1px 1px at 7% 79%, #ece6da, transparent),
+    radial-gradient(1px 1px at 49% 84%, #ece6da, transparent);
+  background-size: 520px 460px;
+}
+.j-sun {
+  width: 70%;
+  height: 60%;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side,
+    rgb(246 217 176 / 0.55),
+    rgb(232 166 94 / 0.2) 50%,
+    transparent 76%
+  );
+}
+
+/* Planet: a half-ellipse dome (scaleY sets the curvature) on a solid body below its base line. */
+.j-planet {
+  width: 100%;
+  height: 100%;
+}
+.j-planet__dome {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: 100%;
+  height: 34vh;
+  transform-origin: 50% 100%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(180deg, #121821, #0a0d12 70%);
+  border-top: 1.5px solid rgb(143 179 222 / 0.85);
+  box-shadow: 0 -10px 40px rgb(143 179 222 / 0.18);
+}
+.j-planet__body {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  top: -1px;
+  height: 100%;
+  background: linear-gradient(180deg, #0a0d12, #050608 60%);
+}
+
+.j-karman {
+  left: 0;
+  width: 100%;
+  height: 1px;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(236 230 218 / 0.55) 20%,
+    rgb(236 230 218 / 0.55) 80%,
+    transparent
+  );
+}
+.j-karman span {
+  position: absolute;
+  left: var(--spacing-margin);
+  top: -18px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-mist);
+}
+.j-spaceport {
+  left: 0;
+  bottom: auto;
+  top: 66%;
+  width: 100%;
+  height: 34%;
+}
+.j-spaceport svg {
+  width: 100%;
+  height: 100%;
+}
+.j-station {
+  width: 1000px;
+  height: 260px;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+.j-station svg {
+  display: block;
+}
+.j-reticle {
+  left: 0;
+  top: 0;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform-origin: 690px 129px;
+}
+.j-reticle i {
+  position: absolute;
+  left: 640px;
+  top: 79px;
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--color-terminator);
+  opacity: 0.8;
+}
+.j-capsule {
+  width: 120px;
+  height: 200px;
+  transform-origin: 50% 50%;
+}
+.j-capsule__ship {
+  position: relative;
+}
+.j-exhaust {
+  left: 50%;
+  top: 168px;
+  width: 90px;
+  height: 340px;
+  opacity: 0;
+  transform-origin: 50% 0;
+  background: radial-gradient(
+    closest-side at 50% 0,
+    rgb(246 217 176 / 0.95),
+    rgb(232 166 94 / 0.5) 30%,
+    rgb(184 116 58 / 0.18) 62%,
+    transparent
+  );
+}
+.j-plasma {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  top: 120px;
+  height: 160px;
+  opacity: 0;
+  background: radial-gradient(
+    closest-side at 50% 18%,
+    rgb(246 217 176 / 0.95),
+    rgb(232 166 94 / 0.55) 35%,
+    transparent 75%
+  );
+}
+.j-chutes {
+  left: 50%;
+  top: -250px;
+  width: 320px;
+  height: 300px;
+  opacity: 0;
+}
+.j-flash {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background: rgb(236 230 218 / 0.35);
+}
+
+/* Mobile: three layers (plate/sky, silhouette, HUD). Drop the secondary light layers. */
+@media (max-width: 767px) {
+  .j-sun,
+  .j-stars {
+    display: none;
+  }
+}
+
+/* Section shell: CSS sticky, so no pin-spacer and the markup works without JS. */
+.journey {
+  position: relative;
+  height: 400vh;
+  background: var(--color-void);
+}
+@media (max-width: 767px) {
+  .journey {
+    height: 280vh;
+  }
+}
+.journey__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+}
+.journey__copy {
+  position: absolute;
+  left: var(--spacing-margin);
+  right: var(--spacing-margin);
+  bottom: clamp(88px, 14vh, 150px);
+  z-index: 3;
+  display: grid;
+  pointer-events: none;
+}
+.journey__chapter {
+  grid-area: 1 / 1;
+  opacity: 0;
+  will-change: auto;
+}
+.journey__chapter:first-child {
+  opacity: 1;
+}
+.journey__body {
+  margin: 0;
+  max-width: 28ch;
+  font-size: var(--text-body-l);
+  line-height: 1.5;
+  color: var(--color-bone);
+  text-shadow: 0 1px 24px rgb(5 6 8 / 0.8);
+}
+.journey__eyebrow {
+  margin: 0 0 40px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-mist);
+}
+
+/* Poster word: outline underneath, real filled text on top clipped by --fill. */
+.poster {
+  position: relative;
+  display: block;
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: var(--text-display-poster);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  font-variation-settings: 'opsz' 72;
+  white-space: nowrap;
+  --fill: 1;
+}
+.poster__outline {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(236 230 218 / 0.55);
+}
+.poster__fill {
+  position: absolute;
+  inset: 0;
+  color: var(--color-bone);
+  clip-path: inset(-30% calc((1 - var(--fill)) * 100%) -30% -2%);
+}
+.poster[data-reverse] .poster__fill {
+  clip-path: inset(-30% -2% -30% calc((1 - var(--fill)) * 100%));
+}
+
+/* HUD (L4) */
+.journey__hud {
+  position: absolute;
+  z-index: 4;
+  left: var(--spacing-margin);
+  bottom: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-s);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.journey__hud span.hud__v {
+  display: inline-block;
+  min-width: 9ch;
+}
+.journey__rail {
+  position: absolute;
+  z-index: 4;
+  right: var(--spacing-margin);
+  bottom: 28px;
+  display: flex;
+  gap: 8px;
+}
+.journey__rail i {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--color-line-strong);
+  transform-origin: 0 50%;
+}
+.journey__rail i[data-on] {
+  background: var(--color-terminator);
+}
+@media (max-width: 767px) {
+  .journey__hud .hud__opt {
+    display: none;
+  }
+  .journey__rail i {
+    width: 18px;
+  }
+}
+
+/* Reduced motion: four stacked panels, same art frozen at fixed p. */
+.journey-frozen {
+  display: grid;
+  gap: 1px;
+  background: var(--color-line);
+}
+.journey-frozen__panel {
+  position: relative;
+  height: min(100svh, 760px);
+  overflow: clip;
+  isolation: isolate;
+  background: var(--color-void);
+}
+
+/* L0 plates: graded NASA photos, one per chapter, wiped in by clip-path (triggered, never scrubbed). */
+.j-plates {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.j-plate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.j-plate picture,
+.j-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: auto !important;
+}
+.j-plate img {
+  transform-origin: 50% 60%;
+  opacity: 0.6;
+}
+/* Local scrim so the poster word keeps contrast over any plate region. */
+.j-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(0deg, rgb(5 6 8 / 0.9) 0%, rgb(5 6 8 / 0.5) 45%, transparent 70%),
+    linear-gradient(90deg, rgb(5 6 8 / 0.5), transparent 60%);
+}
+/* With photo plates the code planet dome would double the real limb. */
+.j-art[data-plates] .j-planet,
+.j-art[data-plates] .j-sun {
+  display: none;
+}
+.j-art[data-plates] .j-sky--dusk,
+.j-art[data-plates] .j-sky--day,
+.j-art[data-plates] .j-sky--night {
+  opacity: 0 !important;
+}
+.j-plate:not([data-j-plate='0']) {
+  clip-path: inset(100% 0 0 0);
+}
