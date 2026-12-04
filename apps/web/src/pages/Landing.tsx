@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { LazySection } from '../components/LazySection';
+import { afterLoadIdle } from '../lib/fx/load-fx';
 import { lazyWithRetry } from '../lib/lazy-with-retry';
 import '../sections/Journey/journey.css';
 
@@ -23,6 +25,22 @@ const Reserved = ({ vh }: { vh: number }) => (
 const JourneyShell = <section id="journey" className="journey" aria-hidden="true" />;
 
 export default function Landing() {
+  // Hero scroll-out lives in a lazy chunk and starts after load, never during the boot.
+  useEffect(() => {
+    let dispose: (() => void) | null = null;
+    let cancelled = false;
+    const cancelIdle = afterLoadIdle(() => {
+      void import('../sections/Hero/heroScroll').then((m) => {
+        if (!cancelled) dispose = m.mountHeroScroll();
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      dispose?.();
+    };
+  }, []);
+
   return (
     <>
       <LazySection fallback={<Reserved vh={150} />} margin="100% 0px">
