@@ -117,7 +117,8 @@
 }
 .j-karman span {
   position: absolute;
-  left: var(--spacing-margin);
+  /* Right-aligned: the chapter eyebrow ("01 / 04") sits on the left margin. */
+  right: var(--spacing-margin);
   top: -18px;
   font-family: var(--font-mono);
   font-size: var(--text-mono-xs);
