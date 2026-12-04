@@ -73,7 +73,7 @@ export default function Cabins() {
       <ul
         data-cursor="drag"
         aria-label="Cabins"
-        className="cabin-track mt-16 flex snap-x snap-proximity gap-6 overflow-x-auto px-margin pb-2 lg:mx-auto lg:grid lg:max-w-content lg:grid-cols-3 lg:gap-gutter lg:overflow-visible"
+        className="cabin-track mt-16 flex snap-x snap-proximity gap-6 overflow-x-auto scroll-px-margin px-margin pb-2 lg:mx-auto lg:grid lg:max-w-content lg:grid-cols-3 lg:gap-gutter lg:overflow-visible"
       >
         {CABIN_VIEWS.map((c) => (
           <Cabin key={c.code} c={c} />
