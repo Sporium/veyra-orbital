@@ -10,6 +10,17 @@
   display: none;
   pointer-events: none;
 }
+.ruler {
+  transition: opacity var(--dur-ui) var(--ease-ui);
+}
+.ruler[data-over-footer] {
+  opacity: 0;
+  pointer-events: none;
+}
+.ruler[data-over-footer] a,
+.ruler[data-over-footer] .ruler__needle {
+  pointer-events: none;
+}
 .ruler a,
 .ruler__needle {
   pointer-events: auto;

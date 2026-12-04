@@ -23,6 +23,7 @@ export function Ruler() {
   const needle = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const nav = useRef<HTMLElement>(null);
   const [majors, setMajors] = useState<Major[]>([]);
   const anchors = useRef<Anchor[]>([]);
 
@@ -61,6 +62,20 @@ export function Ruler() {
       needle.current?.toggleAttribute('data-orbit', rulerAltitude(y, anchors.current, max) >= 400);
     };
 
+    // The ruler fades out while the footer is in view: its needle and readout would run through
+    // the oversized wordmark. The footer is a lazy chunk, so it is picked up on the next measure.
+    let io: IntersectionObserver | undefined;
+    let watched: Element | null = null;
+    const watchFooter = () => {
+      const f = document.querySelector('footer');
+      if (!f || f === watched || typeof IntersectionObserver === 'undefined') return;
+      io?.disconnect();
+      watched = f;
+      io = new IntersectionObserver(([entry]) =>
+        nav.current?.toggleAttribute('data-over-footer', !!entry?.isIntersecting),
+      );
+      io.observe(f);
+    };
     let settle = 0;
     const onScroll = () => {
       if (!isReduced) return update();
@@ -71,9 +86,13 @@ export function Ruler() {
     let t = 0;
     const remeasure = () => {
       window.clearTimeout(t);
-      t = window.setTimeout(measure, 150);
+      t = window.setTimeout(() => {
+        measure();
+        watchFooter();
+      }, 150);
     };
     measure();
+    watchFooter();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', remeasure);
     if (typeof ResizeObserver !== 'undefined') {
@@ -84,6 +103,7 @@ export function Ruler() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', remeasure);
       ro?.disconnect();
+      io?.disconnect();
       window.clearTimeout(t);
       window.clearTimeout(settle);
     };
@@ -102,7 +122,7 @@ export function Ruler() {
       <div className="ruler-bar" aria-hidden="true">
         <div ref={bar} className="ruler-bar__fill" />
       </div>
-      <nav className="ruler" aria-label="Sections">
+      <nav ref={nav} className="ruler" aria-label="Sections">
         <div className="ruler__scale" aria-hidden="true" />
         <ul className="ruler__majors">
           {majors.map((m) => (

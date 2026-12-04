@@ -89,7 +89,7 @@ export function Wordmark() {
       ref={root}
       aria-hidden="true"
       style={{ fontSize: '13.6vw' }}
-      className="mt-12 translate-y-[8%] text-center font-sans leading-[0.82] font-light whitespace-nowrap text-bone/90 select-none"
+      className="mt-12 -mb-[0.12em] text-center font-sans leading-none font-light whitespace-nowrap text-bone/90 select-none"
     >
       {[...TEXT].map((c, i) => (
         <span key={i} data-ch>
