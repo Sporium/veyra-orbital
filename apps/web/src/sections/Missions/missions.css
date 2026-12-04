@@ -1,0 +1,8 @@
+.tier__rule {
+  transform: scaleX(0);
+  transition: transform 1100ms var(--ease-drift);
+}
+.tier[data-in] .tier__rule,
+:root[data-motion='reduced'] .tier__rule {
+  transform: scaleX(1);
+}
