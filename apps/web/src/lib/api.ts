@@ -62,8 +62,7 @@ export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
 interface SafeParser {
   safeParse(data: unknown): { success: boolean; data?: unknown };
 }
-type SharedSchemaName =
-  'availabilityResponseSchema' | 'reservationResponseSchema' | 'apiErrorSchema';
+type SharedSchemaName = 'availabilityResponseSchema' | 'reservationResponseSchema';
 
 let sharedPromise: Promise<Record<string, unknown>> | null = null;
 const loadShared = () =>
@@ -76,7 +75,7 @@ async function schemaFor(name: SharedSchemaName): Promise<SafeParser | null> {
 
 async function validate<T>(name: SharedSchemaName, data: unknown, status: number): Promise<T> {
   const schema = await schemaFor(name);
-  if (!schema) return data as T; // shared not merged yet: trust the contract
+  if (!schema) throw new Error(`@veyra/shared does not export ${name}`);
   const res = schema.safeParse(data);
   if (!res.success) {
     throw new ApiError({
@@ -152,12 +151,11 @@ async function send(path: string, opts: RequestOptions): Promise<Raw> {
 }
 
 async function toApiError(raw: Raw, method: 'GET' | 'POST'): Promise<ApiError> {
-  const parsed = await validate<{ error: ApiErrorBody } | null>(
-    'apiErrorSchema',
-    raw.json,
-    raw.status,
-  ).catch(() => null);
-  const body = parsed?.error ?? (raw.json as { error?: ApiErrorBody } | null)?.error ?? null;
+  const err = (raw.json as { error?: unknown } | null)?.error;
+  const body =
+    err && typeof err === 'object' && typeof (err as { code?: unknown }).code === 'string'
+      ? (err as ApiErrorBody)
+      : null;
   const retryHeader = Number(raw.headers.get('Retry-After'));
   return new ApiError({
     code: body?.code ?? (raw.status >= 500 ? 'INTERNAL' : 'BAD_RESPONSE'),
@@ -181,7 +179,37 @@ export async function getHealth(o: ClientOptions = {}): Promise<HealthResponse> 
   return raw.json as HealthResponse;
 }
 
+const badResponse = (status: number) =>
+  new ApiError({
+    code: 'BAD_RESPONSE',
+    message: 'The server answered in a shape this page does not understand.',
+    status,
+  });
+
+/** Landing path: a small structural check, so the zod chunk is not downloaded for a counter. */
 export async function getAvailability(o: ClientOptions = {}): Promise<AvailabilityResponse> {
+  const raw = await send('/availability', o);
+  if (raw.status !== 200) throw await toApiError(raw, 'GET');
+  const j = raw.json as Partial<AvailabilityResponse> | null;
+  const ok =
+    !!j &&
+    Array.isArray(j.departures) &&
+    j.departures.every(
+      (d) =>
+        !!d &&
+        typeof d.id === 'string' &&
+        typeof d.launchDate === 'string' &&
+        Array.isArray(d.cabins) &&
+        d.cabins.every(
+          (c) => typeof c.cabinsRemaining === 'number' && typeof c.cabinsTotal === 'number',
+        ),
+    );
+  if (!ok) throw badResponse(raw.status);
+  return j as AvailabilityResponse;
+}
+
+/** Reserve flow: the full shared schema (the reserve chunk already carries zod). */
+export async function getAvailabilityStrict(o: ClientOptions = {}): Promise<AvailabilityResponse> {
   const raw = await send('/availability', o);
   if (raw.status !== 200) throw await toApiError(raw, 'GET');
   return validate<AvailabilityResponse>('availabilityResponseSchema', raw.json, raw.status);
