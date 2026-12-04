@@ -79,7 +79,7 @@ export const Textarea = ({ className, ...rest }: ComponentPropsWithRef<'textarea
 );
 
 export const Select = ({ className, children, ...rest }: ComponentPropsWithRef<'select'>) => (
-  <select className={cn(control, 'min-h-12 appearance-none pr-10', className)} {...rest}>
+  <select className={cn(control, 'rf-select min-h-12 appearance-none pr-10', className)} {...rest}>
     {children}
   </select>
 );
