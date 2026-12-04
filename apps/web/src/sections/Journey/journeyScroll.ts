@@ -5,7 +5,7 @@
  * Mobile: native scroll, no skew, no weight scrub. Calm: no weight scrub, no skew.
  */
 import { gsap, motionScope, ScrollTrigger } from '../../lib/gsap';
-import { damp, ease } from '../../lib/motion';
+import { damp } from '../../lib/motion';
 import { ticker } from '../../lib/fx/ticker';
 import { watchFrames } from '../../lib/fx/watchdog';
 import { scrollVelocity } from '../../lib/scroll';
@@ -133,7 +133,7 @@ export function mountJourney(section: HTMLElement): () => void {
 
 /**
  * Chapter change: the new plate wipes up from the bottom (forward) or the old one wipes back down
- * (backward), 900 ms on the aperture curve. Time-based, so it never parks half-wiped. Plates
+ * (backward), 1200 ms on a gentle in-out curve (the aperture curve swept most of the frame in ~200 ms, which read as a flash). Time-based, so it never parks half-wiped. Plates
  * skipped by a fast scrub are set directly.
  */
 function wipePlates(art: HTMLElement, from: number, to: number) {
@@ -148,6 +148,6 @@ function wipePlates(art: HTMLElement, from: number, to: number) {
       gsap.set(pl, { clipPath: target, overwrite: true });
       return;
     }
-    gsap.to(pl, { clipPath: target, duration: 0.9, ease: ease.aperture, overwrite: true });
+    gsap.to(pl, { clipPath: target, duration: 1.2, ease: 'power2.inOut', overwrite: true });
   });
 }

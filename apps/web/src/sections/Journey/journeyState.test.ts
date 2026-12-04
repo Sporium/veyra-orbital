@@ -7,6 +7,8 @@ import {
   formatClock,
   journeyState,
   piecewise,
+  PULSE_HALF,
+  PULSE_PEAK,
 } from './journeyState';
 import { capsuleLayout } from './journeyApply';
 
@@ -160,5 +162,20 @@ describe('capsule layout on mobile', () => {
   it('keeps the falling capsule above the poster word (lower 40% of the stage)', () => {
     const { cy, cScale } = capsuleLayout(journeyState(1), { w: 375, h: 740, mobile: true });
     expect(cy + 100 * cScale).toBeLessThan(740 * 0.6);
+  });
+});
+
+describe('trigger pulses (docking, Karman)', () => {
+  it('never spikes: peak overlay is faint and the pulse changes slowly with scroll', () => {
+    expect(PULSE_PEAK).toBeLessThanOrEqual(0.12);
+    const fine = Array.from({ length: 2001 }, (_, i) => i / 2000);
+    let prev = 0;
+    for (const p of fine) {
+      const f = journeyState(p);
+      const v = Math.max(f.dock.flash, f.karman.flash) * PULSE_PEAK;
+      expect(Math.abs(v - prev)).toBeLessThan(0.01); // per 0.0005 of progress
+      prev = v;
+    }
+    expect(journeyState(0.7 + PULSE_HALF + 0.001).dock.flash).toBe(0);
   });
 });

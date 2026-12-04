@@ -2,7 +2,7 @@
  * Writes a JourneyFrame onto a JourneyArt root: transforms and opacity only. No GSAP, no React,
  * so frozen reduced-motion panels and the live scrub share it. Element lookups are cached per root.
  */
-import { journeyState, type JourneyFrame } from './journeyState';
+import { journeyState, PULSE_PEAK, type JourneyFrame } from './journeyState';
 
 export interface StageSize {
   w: number;
@@ -118,5 +118,5 @@ export function applyFrame(
   );
   set('plasma', f.reentry.heat, undefined);
   set('chutes', chute, `translate3d(-50%,${px((1 - chute) * 20)}px,0)`);
-  set('flash', Math.max(f.dock.flash, f.karman.flash) * 0.35);
+  set('flash', Math.max(f.dock.flash, f.karman.flash) * PULSE_PEAK);
 }

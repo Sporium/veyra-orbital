@@ -21,6 +21,15 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeOut = (t: number) => 1 - (1 - t) * (1 - t) * (1 - t);
 const easeIn = (t: number) => t * t * t;
 
+/**
+ * Soft pulse around a trigger point: 1 at `at`, 0 beyond +-PULSE_HALF of progress, eased. It used
+ * to be a 0.006 spike (about 16 px of scroll) at 0.35 opacity, which read as a screen flash.
+ */
+export const PULSE_HALF = 0.02;
+/** Peak opacity of the full-stage pulse overlay. */
+export const PULSE_PEAK = 0.1;
+const pulse = (p: number, at: number) => smooth(Math.max(0, 1 - Math.abs(p - at) / PULSE_HALF));
+
 /** Monotone piecewise-linear interpolation through [p, value] knots. */
 export function piecewise(knots: ReadonlyArray<readonly [number, number]>, p: number): number {
   const first = knots[0]!;
@@ -157,7 +166,7 @@ export function journeyState(pIn: number): JourneyFrame {
   const dock = {
     reticle: smooth(seg(p, 0.58, 0.63)) * (1 - smooth(seg(p, 0.72, 0.75))),
     close: easeOut(seg(p, 0.6, 0.7)),
-    flash: Math.max(0, 1 - Math.abs(p - 0.7) / 0.006),
+    flash: pulse(p, 0.7),
     docked,
   };
 
@@ -170,7 +179,7 @@ export function journeyState(pIn: number): JourneyFrame {
   const karman = {
     y: kY,
     opacity: kY > -0.05 && kY < 1.05 ? 1 : 0,
-    flash: Math.max(0, 1 - Math.abs(p - KARMAN_P) / 0.006),
+    flash: pulse(p, KARMAN_P),
   };
 
   const copy = [0, 1, 2, 3].map((i) => {
