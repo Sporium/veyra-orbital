@@ -2,7 +2,7 @@
  * Writes a JourneyFrame onto a JourneyArt root: transforms and opacity only. No GSAP, no React,
  * so frozen reduced-motion panels and the live scrub share it. Element lookups are cached per root.
  */
-import type { JourneyFrame } from './journeyState';
+import { journeyState, type JourneyFrame } from './journeyState';
 
 export interface StageSize {
   w: number;
@@ -33,6 +33,20 @@ export function applyPlateStates(root: HTMLElement, chapter: number): void {
   root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
     pl.style.clipPath = Number(pl.dataset.jPlate) <= chapter ? 'inset(0)' : 'inset(100% 0 0 0)';
   });
+}
+
+/**
+ * Capsule centre (stage px) and scale. On mobile the path is narrowed and compressed upward (the
+ * copy owns the lower third) and the centre is clamped so the rotated 120x200 art (up to 100 art
+ * px from its centre) stays inside the stage.
+ */
+export function capsuleLayout(f: JourneyFrame, { w, h, mobile }: StageSize) {
+  const cScale = (mobile ? 0.7 : 1) * f.capsule.scale * Math.min(1, h / 800);
+  const reach = 100 * cScale + 12;
+  const cx0 = (mobile ? 0.5 + (f.capsule.x - 0.5) * 0.55 : f.capsule.x) * w;
+  const cx = mobile ? Math.min(w - reach, Math.max(reach, cx0)) : cx0;
+  const cy = (mobile ? 0.06 + f.capsule.y * 0.6 : f.capsule.y) * h;
+  return { cx, cy, cScale, reach };
 }
 
 export function applyFrame(
@@ -70,14 +84,15 @@ export function applyFrame(
   set('karman', f.karman.opacity, `translate3d(0,${px(f.karman.y * h)}px,0)`);
   set('spaceport', f.spaceport.opacity, `translate3d(0,${px(f.spaceport.y * h)}px,0)`);
 
-  const cScale = (mobile ? 0.7 : 1) * f.capsule.scale * Math.min(1, h / 800);
-  const reach = 100 * cScale + 12;
+  const cap = capsuleLayout(f, size);
+  const { cScale } = cap;
   // Station: 1000x260 art scaled to 0.9 of the stage width on desktop, 1.6x on mobile (cropped).
   const sScale = (w * (mobile ? 1.3 : 0.72)) / 1000;
   // The docking port (x = 690 in the art) sits just ahead of the capsule's final position.
-  const dockX = mobile ? Math.min(w - reach, Math.max(reach, w * 0.42)) : w * 0.5;
+  const dockX = mobile ? Math.min(w - cap.reach, Math.max(cap.reach, w * 0.42)) : w * 0.5;
   const sx = dockX + 90 * sScale - 690 * sScale + f.station.x * w;
-  const sy = h * 0.34 - 130 * sScale;
+  // The station axis (y = 130 in the art) lines up with the capsule's docked height.
+  const sy = capsuleLayout(journeyState(0.6), size).cy - 130 * sScale;
   set(
     'station',
     f.station.opacity,
@@ -89,15 +104,10 @@ export function applyFrame(
     `translate3d(0,0,0) scale(${(1 + (1 - f.dock.close) * 1.8).toFixed(3)})`,
   );
 
-  const cx0 = (mobile ? 0.5 + (f.capsule.x - 0.5) * 0.55 : f.capsule.x) * w;
-  // Keep the rotated capsule (up to 100 art px from its centre) inside the stage on mobile.
-  const cx = mobile ? Math.min(w - reach, Math.max(reach, cx0)) : cx0;
-  // On mobile the copy owns the lower third, so the whole path is compressed upward.
-  const cy = (mobile ? 0.06 + f.capsule.y * 0.6 : f.capsule.y) * h;
   set(
     'capsule',
     undefined,
-    `translate3d(${px(cx - 60)}px,${px(cy - 100)}px,0) rotate(${f.capsule.rot.toFixed(2)}deg) scale(${cScale.toFixed(3)})`,
+    `translate3d(${px(cap.cx - 60)}px,${px(cap.cy - 100)}px,0) rotate(${f.capsule.rot.toFixed(2)}deg) scale(${cScale.toFixed(3)})`,
   );
   const chute = f.reentry.chute;
   set('ship', 1 - chute * 0.0, undefined);

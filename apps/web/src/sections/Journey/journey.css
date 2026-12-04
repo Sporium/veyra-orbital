@@ -171,6 +171,7 @@
   position: relative;
 }
 .j-exhaust {
+  position: absolute;
   left: 50%;
   top: 168px;
   width: 90px;
@@ -200,6 +201,7 @@
   );
 }
 .j-chutes {
+  position: absolute;
   left: 50%;
   top: -250px;
   width: 320px;

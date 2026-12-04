@@ -176,8 +176,8 @@ export function journeyState(pIn: number): JourneyFrame {
   const copy = [0, 1, 2, 3].map((i) => {
     const a = CHAPTER_EDGES[i] as number;
     const b = CHAPTER_EDGES[i + 1] as number;
-    const fin = i === 0 ? 1 : smooth(seg(p, a - 0.02, a + 0.02));
-    const fout = i === 3 ? 1 : 1 - smooth(seg(p, b - 0.02, b + 0.02));
+    const fin = i === 0 ? 1 : smooth(seg(p, a, a + 0.025));
+    const fout = i === 3 ? 1 : 1 - smooth(seg(p, b - 0.025, b));
     return { opacity: Math.min(fin, fout), y: (1 - fin) * 16 - (1 - fout) * 16 };
   });
 

@@ -8,6 +8,7 @@ import {
   journeyState,
   piecewise,
 } from './journeyState';
+import { capsuleLayout } from './journeyApply';
 
 const steps = Array.from({ length: 401 }, (_, i) => i / 400);
 
@@ -102,10 +103,14 @@ describe('scene values', () => {
       expect(f.copy.map((c) => c.opacity)).toEqual(f.copy.map((_, j) => (j === i ? 1 : 0)));
     }
   });
-  it('crossfades copy over the chapter edge', () => {
-    const f = journeyState(0.25);
-    expect(f.copy[0]!.opacity).toBeCloseTo(0.5, 1);
-    expect(f.copy[1]!.opacity).toBeCloseTo(0.5, 1);
+  it('hands copy over at the chapter edge without ever overprinting two words', () => {
+    for (const p of steps) {
+      const visible = journeyState(p).copy.filter((c) => c.opacity > 0.5).length;
+      expect(visible).toBeLessThanOrEqual(1);
+      const sum = journeyState(p).copy.reduce((a, c) => a + c.opacity, 0);
+      expect(sum).toBeLessThanOrEqual(1.0001);
+    }
+    expect(journeyState(0.25).copy[1]!.opacity).toBe(0);
   });
   it('word fill grows through the chapter and rests filled', () => {
     expect(journeyState(0.5).word[2]!.fill).toBe(0);
@@ -133,5 +138,27 @@ describe('piecewise', () => {
     expect(piecewise(k, -1)).toBe(0);
     expect(piecewise(k, 0.5)).toBe(5);
     expect(piecewise(k, 2)).toBe(10);
+  });
+});
+
+describe('capsule layout on mobile', () => {
+  // The rotated 120x200 art reaches at most 100 art px from its centre.
+  it.each([
+    [320, 568],
+    [375, 740],
+    [390, 844],
+    [430, 932],
+  ])('keeps the capsule inside the stage at %ix%i for every p', (w, h) => {
+    for (const p of steps) {
+      const f = journeyState(p);
+      const { cx, cy, cScale } = capsuleLayout(f, { w, h, mobile: true });
+      expect(cx - 100 * cScale).toBeGreaterThanOrEqual(0);
+      expect(cx + 100 * cScale).toBeLessThanOrEqual(w);
+      expect(cy).toBeGreaterThan(0);
+    }
+  });
+  it('keeps the falling capsule above the poster word (lower 40% of the stage)', () => {
+    const { cy, cScale } = capsuleLayout(journeyState(1), { w: 375, h: 740, mobile: true });
+    expect(cy + 100 * cScale).toBeLessThan(740 * 0.6);
   });
 });
