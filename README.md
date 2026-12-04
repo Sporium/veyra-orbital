@@ -176,14 +176,16 @@ Package notes: [apps/web/README.md](./apps/web/README.md) (file map and rules), 
 
 ## Tests
 
-Counts from a real run (`docker compose up -d postgres && pnpm test`, 2026-12-04):
+Counts from a real run (`docker compose up -d postgres && pnpm test`, 2026-12-04, measured before the last docs commits):
 
 | Package         | Files | Tests |
 | --------------- | ----- | ----- |
 | `@veyra/shared` | 11    | 62    |
-| `@veyra/web`    | 49    | 260   |
+| `@veyra/web`    | 50    | 268   |
 | `@veyra/api`    | 14    | 74    |
-| Total           | 74    | 396   |
+| Total           | 75    | 404   |
+
+Tests read `DATABASE_URL` (default `localhost:5432`); if you change `POSTGRES_PORT` in `.env`, export `DATABASE_URL` to match.
 
 The API tests run against a real, isolated Postgres database. `apps/api/src/test/concurrency.test.ts` covers: 10 parallel bookings for the last Zenith cabin give exactly one 201; a two-seat cabin is never oversold; two parallel same-key requests on the last seat give 201 + 200 and one row; many parallel same-key requests give one row; the same key on another cabin gives 201 + 422; one email on two cabins in parallel gives one 201 and one `DUPLICATE_RESERVATION`. There is no browser end-to-end suite (no Playwright); the web has jsdom flow tests for the reserve steps and the submit outcomes. CI (`.github/workflows`) runs lint, format check, typecheck, tests and build with a Postgres service.
 

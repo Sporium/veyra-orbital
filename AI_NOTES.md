@@ -20,18 +20,20 @@ Every commit carries trailers `AI-Assist: claude | pair | hand` and `Skills: <sk
 
 ### Numbers (Claude side)
 
-| What                             | Value                                                                                                            | Source                                                                                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Commits                          | 188                                                                                                              | `git log --oneline \| wc -l`                                                                                                                       |
-| With `AI-Assist: claude`         | 180                                                                                                              | `git log --format='%(trailers:key=AI-Assist,valueonly)'`                                                                                           |
-| With no `AI-Assist` trailer      | 8                                                                                                                | the first docs commits (brief, plan, debate record, approval) made before the trailers rule                                                        |
-| With `AI-Assist: pair` or `hand` | 0                                                                                                                | same command                                                                                                                                       |
-| Commits by type                  | feat 97, fix 40, docs 14, chore 12, test 10, build 8, style 2, refactor 2, perf 2, ci 1                          | conventional prefixes                                                                                                                              |
-| Commits by scope                 | web 112, api 29, shared 18, art 5                                                                                | conventional scopes                                                                                                                                |
-| `Skills: none`                   | 113 of 188                                                                                                       | the rest name design or animation skills (impeccable, emil-design-eng, animate, choreograph, apple-design, frontend-design, animation-performance) |
-| Tests                            | 396 passing (shared 62, web 260, api 74) in 74 files                                                             | `docker compose up -d postgres && pnpm test`                                                                                                       |
-| Agents                           | 9 in the debate; 7 worktrees of developer and fix agents                                                         | exact total across developers, reviewers, QA and resumes: `TODO (human)` from the session log, it is not recorded in the repo                      |
-| Wall time                        | first commit 2026-12-02 21:12 (+02:00), clock start 21:55; latest commit at the time of writing 2026-12-04 16:07 | `git log` dates                                                                                                                                    |
+Measured on 2026-12-04 at the then-current tip, before the last docs-fix commits, so those few later docs commits are not counted.
+
+| What                             | Value                                                                                                                                                                   | Source                                                                                                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commits                          | 204                                                                                                                                                                     | `git log --oneline \| wc -l`                                                                                                                       |
+| With `AI-Assist: claude`         | 195                                                                                                                                                                     | `git log --format='%(trailers:key=AI-Assist,valueonly)'`                                                                                           |
+| With no `AI-Assist` trailer      | 8                                                                                                                                                                       | the first docs commits (brief, plan, debate record, approval) made before the trailers rule                                                        |
+| With `AI-Assist: pair` or `hand` | 1 pair (`6e9fd9e`, fill verbatim key prompts), 0 hand                                                                                                                   | same command                                                                                                                                       |
+| Commits by type                  | feat 99, fix 46, docs 21, chore 12, test 10, build 8, refactor 3, style 2, perf 2, ci 1                                                                                 | conventional prefixes                                                                                                                              |
+| Commits by scope                 | web 120, api 29, shared 18, art 5, deploy 1                                                                                                                             | conventional scopes                                                                                                                                |
+| `Skills: none`                   | 129 of 204                                                                                                                                                              | the rest name design or animation skills (impeccable, emil-design-eng, animate, choreograph, apple-design, frontend-design, animation-performance) |
+| Tests                            | 404 passing (shared 62, web 268, api 74) in 75 files                                                                                                                    | `docker compose up -d postgres && pnpm test`                                                                                                       |
+| Agents                           | 9 in the debate; 7 worktrees of developer and fix agents                                                                                                                | exact total across developers, reviewers, QA and resumes: `TODO (human)` from the session log, it is not recorded in the repo                      |
+| Wall time                        | first commit 2026-12-02 21:12 (+02:00; the brief and the plan were committed before the 72 h clock was started at 21:55); latest commit at measurement 2026-12-04 16:44 | `git log` dates                                                                                                                                    |
 
 The git author on every commit is the human's git identity, because the agents committed through his configured git. The `AI-Assist` trailer, not the author field, says who wrote it.
 
@@ -111,20 +113,20 @@ The first version of the CSP hashed the source of the inline boot style. Vite re
 ### (f) Process failures
 
 - Agents hit usage limits mid-task and were resumed.
-- Some `Skills:` trailers overstate which skills were actually read. WEB-3 admitted it. History was not rewritten; treat the trailer as intent, not proof, and `Skills: none` as the honest default (113 commits).
+- Some `Skills:` trailers overstate which skills were actually read. WEB-3 admitted it. History was not rewritten; treat the trailer as intent, not proof, and `Skills: none` as the honest default (129 commits).
 - A QA agent cleared `localStorage` on a shared dev origin.
 - A few commits are larger than the "~150 changed lines" guideline.
 - One commit does not typecheck on its own (history is linear and the tip is green). `TODO (human)`: name the hash if you want it listed.
 
 ## What I wrote or changed by hand
 
-Honest status: the repo contains no commit with `AI-Assist: hand` or `pair`. Every commit is Claude-authored (180) or an untagged early docs commit (8). What the human did so far is direction and decisions, not code:
+Honest status: no commit is tagged `AI-Assist: hand`, and one is tagged `pair` (`6e9fd9e`, fill verbatim key prompts). The other tagged commits (195) are `AI-Assist: claude`, plus 8 untagged early docs commits. Claude wrote the code; the human directed, decided and approved. What the human did is direction and decisions, not code:
 
 - Decided the stack and hosting answers: everything in Docker; the same images deployed to a free host with hosted Postgres if needed; currency as virtual Veyra Credits; Earth from NASA public-domain textures; public repo `veyra-orbital`.
 - Chose the raster-art route: NASA public-domain photographs with one shared grade, no AI image generation.
 - Chose how a lost response behaves (key kept across edits, 422 returns the existing reference).
 - Chose the design direction and raised the bar to the Lando Norris craft level.
-- Reviewed and approved the plan, started the 72 h clock (2026-12-02 21:55 EET).
+- Reviewed and approved the plan, the 72 h window started at 21:55 EET on 2026-12-02, after the brief and the plan were already committed (first commit 21:12).
 
 To be filled by the human with what is true. Leave an item unchecked if it did not happen; do not claim hand-written code that does not exist.
 
