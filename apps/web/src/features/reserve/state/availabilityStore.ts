@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { deriveDepartureStatus, type CabinCode } from '@veyra/shared';
-import { getAvailability, type ApiError, type AvailabilityResponse } from '../../../lib/api';
+import { getAvailabilityStrict, type ApiError, type AvailabilityResponse } from '../../../lib/api';
 
 export const STALE_MS = 15_000;
 
@@ -22,6 +22,7 @@ let state: AvailabilityState = INITIAL;
 let inflight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
+let seq = 0;
 const set = (next: AvailabilityState) => {
   state = next;
   listeners.forEach((l) => l());
@@ -32,6 +33,7 @@ export const getAvailabilityState = (): AvailabilityState => state;
 /** Test helper. */
 export function resetAvailability(): void {
   inflight = null;
+  seq++;
   set(INITIAL);
 }
 
@@ -39,16 +41,23 @@ export function resetAvailability(): void {
 export function loadAvailability(opts: { force?: boolean } = {}): Promise<void> {
   const fresh = state.status === 'ready' && Date.now() - state.fetchedAt < STALE_MS;
   if (fresh && !opts.force) return Promise.resolve();
-  if (inflight) return inflight;
+  if (inflight && !opts.force) return inflight;
+  // Responses older than the last forced fetch or applyCabinCounts must not overwrite fresher data.
+  const mine = ++seq;
   // Keep showing the old data while revalidating; only a first load shows the skeleton.
   set({ ...state, status: state.data ? 'ready' : 'loading', error: null });
-  inflight = getAvailability()
-    .then((data) => set({ status: 'ready', data, error: null, fetchedAt: Date.now() }))
-    .catch((error: ApiError) => set({ ...state, status: state.data ? 'ready' : 'error', error }))
+  const p: Promise<void> = getAvailabilityStrict()
+    .then((data) => {
+      if (mine === seq) set({ status: 'ready', data, error: null, fetchedAt: Date.now() });
+    })
+    .catch((error: ApiError) => {
+      if (mine === seq) set({ ...state, status: state.data ? 'ready' : 'error', error });
+    })
     .finally(() => {
-      inflight = null;
+      if (inflight === p) inflight = null;
     });
-  return inflight;
+  inflight = p;
+  return p;
 }
 
 /** Write the fresh per-cabin counts from a CABIN_SOLD_OUT body into the cache immediately. */
@@ -57,6 +66,7 @@ export function applyCabinCounts(
   counts: ReadonlyArray<{ cabin: CabinCode; cabinsRemaining: number }>,
 ): void {
   if (!state.data) return;
+  seq++;
   const departures = state.data.departures.map((d) => {
     if (d.id !== departureId) return d;
     const cabins = d.cabins.map((c) => {

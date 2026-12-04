@@ -42,6 +42,19 @@ describe('availabilityStore', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it('a forced refetch is not overwritten by an older in-flight response', async () => {
+    let releaseOld!: () => void;
+    fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((r) => (releaseOld = () => r(ok(body(2))))),
+    );
+    fetchMock.mockImplementationOnce(() => Promise.resolve(ok(body(1))));
+    const first = loadAvailability();
+    await loadAvailability({ force: true });
+    releaseOld();
+    await first;
+    expect(getAvailabilityState().data?.departures[0]?.cabins[0]?.cabinsRemaining).toBe(1);
+  });
+
   it('fetches with no-store and serves the cache inside the stale window', async () => {
     await loadAvailability();
     await loadAvailability();
