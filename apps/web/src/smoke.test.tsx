@@ -17,13 +17,14 @@ describe('app shell and routes', () => {
     expect(document.getElementById('hero-static')).not.toHaveAttribute('hidden');
   });
 
-  it('lazy-loads /reserve and hides the static hero there', async () => {
+  it('lazy-loads /reserve and removes the static hero from the document there', async () => {
     window.history.replaceState({}, '', '/reserve');
     render(<App />);
     expect(
       await screen.findByRole('heading', { name: /mission date/i }, { timeout: 8000 }),
     ).toBeInTheDocument();
-    expect(document.getElementById('hero-static')).toHaveAttribute('hidden');
+    expect(document.getElementById('hero-static')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   }, 15_000);
 
   it('shows a 404 page for unknown paths', async () => {

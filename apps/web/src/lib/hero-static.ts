@@ -2,25 +2,51 @@
  * The hero is static HTML in index.html (#hero-static), rendered at build time from content/copy.ts.
  * React never re-renders it; this module only adopts it:
  *   - CTA clicks inside it go through the router (or Lenis for in-page anchors) instead of a reload.
- *   - It is hidden on every route but "/".
+ *   - It is detached from the document on every route but "/" and restored on return.
  * WEB-1 extends this with the GSAP scroll-out hand-off (the nodes are queryable by data-hero-*).
  */
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { scrollToTarget } from './scroll';
 
 export const HERO_STATIC_ID = 'hero-static';
 
-export const getHeroStatic = (): HTMLElement | null => document.getElementById(HERO_STATIC_ID);
+/** The prerendered hero while it is detached from the document (off the landing route). */
+let stashed: HTMLElement | null = null;
+let marker: Comment | null = null;
 
+export const getHeroStatic = (): HTMLElement | null =>
+  document.getElementById(HERO_STATIC_ID) ?? stashed;
+
+/**
+ * Off the landing the hero node is removed from the document altogether (a second h1, its limb
+ * and readouts would otherwise stay in the DOM and the accessibility tree), and put back in the
+ * same place on return. The node is kept, so its click listener and any GSAP state survive.
+ */
 export function setHeroStaticVisible(visible: boolean) {
   const el = getHeroStatic();
   if (!el) return;
-  el.hidden = !visible;
-  // Off the landing the hero (and its h1) must leave the accessibility tree and the tab order.
-  el.toggleAttribute('inert', !visible);
-  if (visible) el.removeAttribute('aria-hidden');
-  else el.setAttribute('aria-hidden', 'true');
+  if (visible) {
+    el.hidden = false;
+    el.removeAttribute('inert');
+    el.removeAttribute('aria-hidden');
+    if (!el.isConnected && marker?.parentNode) {
+      marker.parentNode.insertBefore(el, marker);
+      marker.remove();
+    }
+    stashed = null;
+    marker = null;
+    return;
+  }
+  el.hidden = true;
+  el.setAttribute('inert', '');
+  el.setAttribute('aria-hidden', 'true');
+  if (el.isConnected && el.parentNode) {
+    marker = document.createComment('hero-static');
+    el.parentNode.insertBefore(marker, el);
+    el.remove();
+    stashed = el;
+  }
 }
 
 /** Delegated click handling for the static CTAs. Returns the cleanup. */
@@ -63,7 +89,8 @@ export function useHeroStatic() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => adoptHeroStatic((to) => void navigate(to)), [navigate]);
-  useEffect(() => {
+  // Layout effect: the node is back before the landing's own effects look for #hero.
+  useLayoutEffect(() => {
     setHeroStaticVisible(pathname === '/');
   }, [pathname]);
 }
