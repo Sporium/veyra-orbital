@@ -35,3 +35,13 @@
 .cabin-track::-webkit-scrollbar {
   display: none;
 }
+.cabin-win picture {
+  display: block;
+  height: 100%;
+}
+.cabin-win img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  aspect-ratio: auto !important;
+}
