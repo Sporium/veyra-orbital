@@ -1,10 +1,22 @@
 /** Site-wide facts and routes. Pure data and pure functions: also read by the build-time prerender. */
 
+/** Placeholder origin used when VITE_SITE_URL is not set. */
+export const SITE_URL_DEFAULT = 'https://veyra-orbital.example';
+
+/** Fictional contact addresses (the `.example` TLD is reserved and never resolves). One place to change them. */
+export const CONTACT = {
+  press: 'press@veyra-orbital.example',
+  careers: 'careers@veyra-orbital.example',
+  general: 'hello@veyra-orbital.example',
+  reservations: 'reservations@veyra-orbital.example',
+} as const;
+
 export const SITE = {
   name: 'Veyra Orbital',
   wordmark: 'VEYRA ORBITAL',
   /** Public origin, for canonical and OG tags. Override at build time with VITE_SITE_URL. */
-  url: 'https://veyra-orbital.example',
+  // `import.meta.env` is undefined when this file is loaded by the vite config (node), hence `?.`.
+  url: import.meta.env?.VITE_SITE_URL || SITE_URL_DEFAULT,
   description: 'A private station, 408 km up. Week-long stays from 2031.',
   /** First flights. The launch moment is 06:00 UTC (success countdown counts to it). */
   launchDate: '2031-03-14',

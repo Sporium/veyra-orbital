@@ -4,11 +4,12 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { prerenderHero } from './build/prerender-hero';
 import { preloadFonts } from './build/preload-fonts';
+import { seoFiles } from './build/seo-files';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderHero(), preloadFonts()],
+  plugins: [react(), tailwindcss(), prerenderHero(), preloadFonts(), seoFiles()],
   resolve: {
     alias: {
       '@': src,
