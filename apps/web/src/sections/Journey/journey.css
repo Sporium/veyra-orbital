@@ -346,6 +346,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  will-change: opacity;
 }
 .j-plate picture,
 .j-plate img {
@@ -358,6 +359,9 @@
 .j-plate img {
   transform-origin: 50% 60%;
   opacity: 0.6;
+  /* Own compositor layer: the per-frame translate/scale then moves a cached texture instead of
+     repainting every full-bleed plate (on a 2x display that starved tile raster: black frames). */
+  will-change: transform;
 }
 /* Local scrim so the poster word keeps contrast over any plate region. */
 .j-scrim {
