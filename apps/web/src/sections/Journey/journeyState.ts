@@ -10,9 +10,8 @@ import { clamp, lerp } from '../../lib/motion';
 
 export const CHAPTER_COUNT = 4;
 export const CHAPTER_EDGES = [0, 0.25, 0.5, 0.75, 1] as const;
-/** Kármán line crossing and the orbit sunrise flood trigger (design-v3 §5.9). */
+/** Kármán line crossing (design-v3 §5.9). */
 export const KARMAN_P = 0.22;
-export const FLOOD_P = 0.32;
 /** Frozen panel progress for reduced motion: one per chapter, word already filled. */
 export const FROZEN_P = [0.15, 0.4, 0.65, 0.9] as const;
 

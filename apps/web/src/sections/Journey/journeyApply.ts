@@ -28,10 +28,10 @@ function els(root: HTMLElement): Els {
 const px = (n: number) => Math.round(n * 100) / 100;
 const op = (n: number) => String(Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000);
 
-/** Static plate state: plates up to the chapter are shown, later ones fully wiped away. */
+/** Static plate state: plates up to the chapter are shown, later ones fully faded out. */
 export function applyPlateStates(root: HTMLElement, chapter: number): void {
   root.querySelectorAll<HTMLElement>('[data-j-plate]').forEach((pl) => {
-    pl.style.clipPath = Number(pl.dataset.jPlate) <= chapter ? 'inset(0)' : 'inset(100% 0 0 0)';
+    pl.style.opacity = Number(pl.dataset.jPlate) <= chapter ? '1' : '0';
   });
 }
 

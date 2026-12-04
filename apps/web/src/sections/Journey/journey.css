@@ -336,7 +336,7 @@
   background: var(--color-void);
 }
 
-/* L0 plates: graded NASA photos, one per chapter, wiped in by clip-path (triggered, never scrubbed). */
+/* L0 plates: graded NASA photos, one per chapter, dissolved in by opacity (triggered, never scrubbed; a moving hard edge read as a screen flash). */
 .j-plates {
   inset: 0;
   width: 100%;
@@ -380,5 +380,5 @@
   opacity: 0 !important;
 }
 .j-plate:not([data-j-plate='0']) {
-  clip-path: inset(100% 0 0 0);
+  opacity: 0;
 }

@@ -9,9 +9,8 @@ import { damp } from '../../lib/motion';
 import { ticker } from '../../lib/fx/ticker';
 import { watchFrames } from '../../lib/fx/watchdog';
 import { scrollVelocity } from '../../lib/scroll';
-import { triggerFlood } from '../../lib/fx/flood';
 import { applyFrame, applyPlateStates } from './journeyApply';
-import { FLOOD_P, formatClock, journeyState, type JourneyFrame } from './journeyState';
+import { formatClock, journeyState, type JourneyFrame } from './journeyState';
 
 const q = <T extends HTMLElement>(root: ParentNode, s: string) => root.querySelector<T>(s);
 
@@ -37,7 +36,6 @@ export function mountJourney(section: HTMLElement): () => void {
     let target = 0;
     let shown = -1;
     let lastChapter = -1;
-    let flooded = false;
     let skew = 0;
     let off: (() => void) | null = null;
     let stopWatch: (() => void) | null = null;
@@ -66,16 +64,16 @@ export function mountJourney(section: HTMLElement): () => void {
       text(hud.alt, String(Math.round(f.alt)));
       text(hud.vel, f.vel.toFixed(2));
       text(hud.chapter, `0${f.chapter + 1}/04`);
-      if (f.chapter !== lastChapter) {
+      // Hysteresis: scroll jitter around a chapter edge must not retrigger a plate change.
+      const settled =
+        lastChapter < 0 ||
+        Math.abs(f.chapter - lastChapter) > 1 ||
+        (f.chapter > lastChapter ? f.chapterP > 0.05 : f.chapterP < 0.95);
+      if (f.chapter !== lastChapter && settled) {
         if (lastChapter < 0 || !wipe) applyPlateStates(art, f.chapter);
         else wipePlates(art, lastChapter, f.chapter);
         lastChapter = f.chapter;
       }
-      if (!flooded && f.p >= FLOOD_P && f.p < FLOOD_P + 0.08) {
-        flooded = true;
-        triggerFlood('orbit');
-      }
-      if (f.p < FLOOD_P - 0.04) flooded = false; // re-arm only when scrolling back past it
     };
 
     const tick = (_t: number, dt: number) => {
@@ -132,8 +130,8 @@ export function mountJourney(section: HTMLElement): () => void {
 }
 
 /**
- * Chapter change: the new plate wipes up from the bottom (forward) or the old one wipes back down
- * (backward), 1200 ms on a gentle in-out curve (the aperture curve swept most of the frame in ~200 ms, which read as a flash). Time-based, so it never parks half-wiped. Plates
+ * Chapter change: the new plate dissolves in (forward) or the old one dissolves out
+ * (backward), 1200 ms on a gentle in-out curve (a hard-edged clip-path wipe read as a screen flash). Time-based, so it never parks half-wiped. Plates
  * skipped by a fast scrub are set directly.
  */
 function wipePlates(art: HTMLElement, from: number, to: number) {
@@ -143,11 +141,11 @@ function wipePlates(art: HTMLElement, from: number, to: number) {
     const was = i <= from;
     if (shown === was) return;
     const edge = i === to || i === from ? 'wipe' : 'jump';
-    const target = shown ? 'inset(0%)' : 'inset(100% 0% 0% 0%)';
+    const target = shown ? 1 : 0;
     if (edge === 'jump') {
-      gsap.set(pl, { clipPath: target, overwrite: true });
+      gsap.set(pl, { opacity: target, overwrite: true });
       return;
     }
-    gsap.to(pl, { clipPath: target, duration: 1.2, ease: 'power2.inOut', overwrite: true });
+    gsap.to(pl, { opacity: target, duration: 1.2, ease: 'power1.inOut', overwrite: true });
   });
 }
