@@ -28,7 +28,7 @@ Open the site with `?calm=1` for the whole capture: smooth, no cursor effects, n
 
 ### 0:30 to 1:45 Site walkthrough
 
-- 0:30 Hero: the headline is static HTML in `index.html`, it paints before any JS. Point at the countdown to the first flight.
+- 0:30 Hero: the headline is static HTML in `index.html`, it paints before any JS.
 - 0:45 Scroll slowly through the pinned journey: launch, orbit, station, return. One sentence: "one pure function, `journeyState(p)`, drives every frame, which is why reduced motion can show the same chapters as still frames."
 - 1:05 Toggle reduced motion (footer toggle, or `?motion=reduced`) for 5 seconds, then back to calm.
 - 1:15 Station: cabins and experiences. Earth: drag it, click a viewpoint chip. Say the Earth is a lazy chunk with a static fallback on touch devices.
@@ -71,7 +71,7 @@ Be honest in one sentence: "No commit is hand-written; my part was direction, de
 
 ### 4:00 close (10 seconds)
 
-Show the live URL and the repo. "Repo is public with the full 188-commit history, no squash. Thanks."
+Show the live URL and the repo. "Repo is public with the full commit history (190+ commits), no squash. Thanks."
 
 ## If you run long
 
