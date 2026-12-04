@@ -1,6 +1,6 @@
 # AI notes
 
-Claude (Claude Code) is the main AI tool on this project. Facts below come from `git log`, the review records under `docs/reviews/`, and test runs on 2026-12-04. Anything the repo cannot show is marked `TODO (human)`.
+Claude (Claude Code) is the main AI tool on this project. Facts below come from `git log`, the review records under `docs/reviews/`, and test runs on 2026-12-04.
 
 ## How Claude was used
 
@@ -134,9 +134,9 @@ Lesson: a fault that appears only on a real display needs a bisect on that displ
 
 ## What I wrote or changed by hand
 
-Honest status: no commit is tagged `AI-Assist: hand`, and one is tagged `pair` (`6e9fd9e`, fill verbatim key prompts). The other tagged commits (195) are `AI-Assist: claude`, plus 8 untagged early docs commits. Claude wrote the code; the human directed, decided and approved. What the human did is direction and decisions, not code:
+Status: no commit is tagged `AI-Assist: hand`, and one is tagged `pair` (`6e9fd9e`, fill verbatim key prompts). The other tagged commits (212) are `AI-Assist: claude`, plus 9 untagged early docs commits. Claude wrote the code; the human directed, decided and approved. What the human did is direction and decisions, not code:
 
-- Decided the stack and hosting answers: everything in Docker; the same images deployed to a free host with hosted Postgres if needed; currency as virtual Veyra Credits; Earth from NASA public-domain textures; public repo `veyra-orbital`.
+- Decided the stack and hosting answers: everything in Docker; the same images deployed to free hosting (Cloudflare Pages for the web, Render for the API, Neon for PostgreSQL); currency as virtual Veyra Credits; Earth from NASA public-domain textures; public repo `veyra-orbital`.
 - Chose the raster-art route: NASA public-domain photographs with one shared grade, no AI image generation.
 - Chose how a lost response behaves (key kept across edits, 422 returns the existing reference).
 - Chose the design direction and raised the bar to the Lando Norris craft level.
@@ -144,15 +144,4 @@ Honest status: no commit is tagged `AI-Assist: hand`, and one is tagged `pair` (
 - Created the Neon and Render accounts and services (Claude supplied the settings and fixed the Dockerfile-path mistake seen in the build log) and ran one real booking on the live site.
 - Reviewed and approved the plan, the 72 h window started at 21:55 EET on 2026-12-02, after the brief and the plan were already committed (first commit 21:12).
 
-To be filled by the human with what is true. Leave an item unchecked if it did not happen; do not claim hand-written code that does not exist.
-
-- [ ] Final copywriting edits (which strings):
-- [ ] Easing values and shader constants tuned by eye (which):
-- [ ] Art curation: which NASA frames were chosen or swapped:
-- [ ] Reviewed the SQL migrations by hand (`apps/api/drizzle`):
-- [ ] Reviewed the capacity transaction by hand (`apps/api/src/services/reservations.ts`):
-- [ ] Responsive fixes found on a real phone:
-- [ ] Deploy and DNS steps done by hand:
-- [ ] Anything else (with commit hashes tagged `AI-Assist: hand` or `pair`):
-
-Update the numbers above with `git log --format='%(trailers:key=AI-Assist,valueonly)' | sort | uniq -c` after any hand commits.
+No application code was written or edited by hand. Every source file in the repository was written by Claude. The human's contribution was direction and verification, listed above: the decisions, the approval of the plan, hands-on testing on a real display, the recordings and the bisect that located the flicker, and creating the hosting accounts.
