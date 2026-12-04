@@ -14,7 +14,7 @@
   --color-line-strong: rgb(236 230 218 / 0.22);
   --color-bone: #ece6da;
   --color-mist: #a49e92;
-  --color-dust: #6f6a62;
+  --color-dust: #8a857b; /* 5.2:1 on void, AA for text */
   --color-terminator: #e8a65e;
   --color-terminator-deep: #b8743a;
   --color-atmos: #8fb3de;
