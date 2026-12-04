@@ -96,9 +96,9 @@ export function applyFrame(
 
   if (opts.staticPlates) applyPlateStates(root, f.chapter);
   else applyPlateScrub(root, f.p);
-  root.querySelectorAll<HTMLElement>('[data-j-plate] img').forEach((img) => {
-    img.style.transform = `translate3d(0,${px((0.5 - f.chapterP) * h * 0.06)}px,0) scale(${f.plateScale.toFixed(4)})`;
-  });
+  // The plates are deliberately static: a per-frame scale/translate on a full-bleed photo makes
+  // Chrome re-raster it every frame, and on a 2x display that produced black frames (confirmed by
+  // switching the plates off with ?diag=noplates). Only their opacity moves.
   set('sky-dusk', f.sky.dusk);
   set('sky-space', f.sky.space);
   set('sky-day', f.sky.day);
