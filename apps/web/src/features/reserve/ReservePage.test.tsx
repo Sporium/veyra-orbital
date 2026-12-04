@@ -246,6 +246,17 @@ describe('ReservePage', () => {
     expect(keys[0]).toBe(keys[1]);
   });
 
+  it('a non-ApiError thrown while submitting shows the retry panel, not a stuck spinner', async () => {
+    seedStep4();
+    const spy = vi.spyOn(crypto, 'randomUUID').mockImplementation(() => {
+      throw new TypeError('boom');
+    });
+    mount();
+    await userEvent.click(await reserveButton());
+    await screen.findByRole('button', { name: /^retry$/i });
+    spy.mockRestore();
+  });
+
   it('5xx is also an unknown outcome with Retry', async () => {
     seedStep4();
     postHandler = () => err(503, { code: 'SERVICE_UNAVAILABLE' });

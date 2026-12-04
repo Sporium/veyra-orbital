@@ -10,6 +10,7 @@ import {
   stepForPath,
   type CabinCode,
 } from '@veyra/shared';
+import { ApiError } from '../../lib/api';
 import { Button } from '../../components/ui/Button';
 import { useMotionLevel } from '../../lib/motion-context';
 import { OutcomePanel } from './panels/Panels';
@@ -186,14 +187,27 @@ export default function ReservePage() {
       return;
     }
     dispatch({ type: 'submitStart' });
-    const res = await submitReservation(parsed.data as Record<string, unknown>, {
-      v: 1,
-      step: 4,
-      values,
-      key: keyRef.current,
-    });
-    keyRef.current = res.key;
-    handleOutcome(res.outcome);
+    try {
+      const res = await submitReservation(parsed.data as Record<string, unknown>, {
+        v: 1,
+        step: 4,
+        values,
+        key: keyRef.current,
+      });
+      keyRef.current = res.key;
+      handleOutcome(res.outcome);
+    } catch (e) {
+      // Anything that is not an ApiError (missing crypto, failed chunk import) must not leave the
+      // page on "Reserving…": show the retryable unknown panel.
+      handleOutcome({
+        kind: 'unknown',
+        error: new ApiError({
+          code: 'NETWORK',
+          message: e instanceof Error ? e.message : 'Unexpected error',
+          outcomeUnknown: true,
+        }),
+      });
+    }
   };
 
   const submitting = state.phase.kind === 'submitting';

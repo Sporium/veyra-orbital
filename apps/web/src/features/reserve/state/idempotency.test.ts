@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyHashOf, EMPTY_KEY_STATE, keyFor, type KeyState } from './idempotency';
+import { bodyHashOf, defaultMakeKey, EMPTY_KEY_STATE, keyFor, type KeyState } from './idempotency';
 
 const body = {
   departureId: '8d1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b',
@@ -58,5 +58,19 @@ describe('keyFor', () => {
   it('rotates when nothing was ever sent under the old key and the body changed', () => {
     const state: KeyState = { idempotencyKey: 'k', bodyHash: 'h1', lastOutcome: 'none' };
     expect(keyFor(state, 'h2', makeKey).rotated).toBe(true);
+  });
+});
+
+describe('defaultMakeKey', () => {
+  it('falls back to a v4 UUID without crypto.randomUUID', () => {
+    const orig = crypto.randomUUID;
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      expect(defaultMakeKey()).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: orig, configurable: true });
+    }
   });
 });
