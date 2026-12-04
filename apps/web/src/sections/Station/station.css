@@ -1,0 +1,37 @@
+.cabin-win {
+  position: absolute;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--color-line-strong);
+}
+.cabin-win--porthole {
+  inset: 14% 18% auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.cabin-win--wall {
+  inset: 10% 24% 24%;
+  border-radius: 2px;
+}
+.cabin-win--dome {
+  inset: 16% 10% auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 50% 50% 2px 2px / 90% 90% 2px 2px;
+}
+.cabin-win img {
+  transform: scale(1.06);
+  transition: transform 1200ms var(--ease-drift);
+}
+.cabin:hover .cabin-win img,
+.cabin:focus-within .cabin-win img {
+  transform: translate3d(0, -8px, 0) scale(1.1);
+}
+:root[data-motion='reduced'] .cabin-win img {
+  transform: none;
+  transition: none;
+}
+.cabin-track {
+  scrollbar-width: none;
+}
+.cabin-track::-webkit-scrollbar {
+  display: none;
+}
