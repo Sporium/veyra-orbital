@@ -1,6 +1,13 @@
-# Render status
+# Render status (v2)
 
-Rendered on 2026-12-05: `brag.mp4`, 1920x1080, 30 fps, 35.0 s, H.264 + AAC, 15.5 MB (git-ignored, over the 10 MB guideline). Measured on the final file: max frame-to-frame mean-luminance step 1.78 of 255 (0.7%) at t=3.6 s, mean step 0.136. Poster frame not baked (the film starts on black). The 9:16 cut was not built. The audio bed has not been listened to by a human.
+Rendered on 2026-12-05: `brag.mp4` (v2), 1920x1080, 30 fps, 35.0 s, H.264 + AAC, 24.9 MB (git-ignored, over the 10 MB guideline). The previous cut is kept as `brag-v1.mp4`.
+- Max frame-to-frame mean-luminance step (ffmpeg signalstats YAVG, 1050 frames): 2.04 of 255 (0.8%) at t=21.27 s (Station to Reserve dissolve), mean step 0.175. Limit was 4.
+- `npx hyperframes check`: 0 errors (warnings are the usual HUD text under 28 px and line_unread holds on the Reserve rows).
+- Audio (`./make-audio.sh`, python3 stdlib + ffmpeg, about 80 s to run): integrated -15.1 LUFS, true peak -3.6 dBTP, LRA about 7.8 LU, no clipping.
+  Per-scene RMS (dBFS): Hook -24.6, Launch -18.2, Orbit -15.7, Station -13.5, Reserve -17.0, pre-Return -13.9, Return -12.3, End -16.7; last second -31, silent by 35.0 s.
+- Score is synthesised only, never listened to by the author of this cut (no ears): the arrangement is verified by measurement, not by ear. UI ticks were dropped (they clashed with the toms).
+- v2 changes: new score; fully redrawn inline-SVG station (truss, 7 modules, nodes, wheel ring, 8 solar wings with cell grids, radiators, dishes, nav lights, glint mask) and capsule (ablative heat shield, RCS quads, hatch, warm window, plasma) used in Orbit and Return; camera push/parallax/roll; sunrise sweep on the Orbit limb; poster words and card cut-ins moved onto the 60 bpm beat grid (3, 9, 15, 17, 18, 19, 29, 32.6); hook headline moved down (top 150 px, mask padding) so it no longer clips at the top edge.
+- Not built: 9:16 cut, poster frame. Remaining weaknesses: station is flat vector (no real 3D occlusion for the wheel ring); Return poster word overlaps the Earth disc edge; Station cards are compact (text 15-19 px).
 
 # NEXT STEPS (original notes, kept for reference)
 
