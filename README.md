@@ -6,7 +6,7 @@ Launch site for a fictional private space station in low Earth orbit: week-long 
 
 Built as the NexaPay full-stack test task (`docs/BRIEF.md`). The architecture plan is `docs/plan.md`, the design addendum is `docs/design-v3.md`, and how Claude Code was used is in [AI_NOTES.md](./AI_NOTES.md).
 
-Live site: _TBD_ · API: _TBD_ (deploy steps: [docs/DEPLOY.md](./docs/DEPLOY.md))
+Live site: https://veyra-orbital.pages.dev · API: https://veyra-orbital-ektf.onrender.com (deploy steps: [docs/DEPLOY.md](./docs/DEPLOY.md)). The free API host sleeps when idle, so the first booking after a quiet spell can take about 50 seconds. A 35-second promo film is in [veyra-orbital-promo.mp4](./veyra-orbital-promo.mp4); its sources are in `docs/video/`.
 
 ## Screenshots
 
