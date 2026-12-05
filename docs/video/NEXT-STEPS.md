@@ -1,4 +1,8 @@
-# NEXT STEPS (render not done yet)
+# Render status
+
+Rendered on 2026-12-05: `brag.mp4`, 1920x1080, 30 fps, 35.0 s, H.264 + AAC, 15.5 MB (git-ignored, over the 10 MB guideline). Measured on the final file: max frame-to-frame mean-luminance step 1.78 of 255 (0.7%) at t=3.6 s, mean step 0.136. Poster frame not baked (the film starts on black). The 9:16 cut was not built. The audio bed has not been listened to by a human.
+
+# NEXT STEPS (original notes, kept for reference)
 
 State: brag-plan.md, composition-brief.md, composition/ (index.html + local assets) and the synthesized audio bed
 (composition/assets/audio/mix.wav, regenerate with ./make-audio.sh) are done. `npx hyperframes check` passes (0 errors).
